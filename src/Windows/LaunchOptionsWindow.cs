@@ -3,27 +3,27 @@ using KGUI.Controls;
 
 public class LaunchOptionsWindow : SteamWindow
 {
-	Game game;
-	List<LaunchConfig> launchConfigs;
+	Game game = null!;
+	List<LaunchConfig> launchConfigs = [];
 	int selectedLaunchConfig = -1;
 
-	ButtonControl launchButton;
-	ButtonControl cancelButton;
+	Button launchButton = null!;
+	Button cancelButton = null!;
 
-	List<RadioButtonControl> radioButtons = new List<RadioButtonControl>();
+	List<RadioButton> radioButtons = new List<RadioButton>();
 
 	public LaunchOptionsWindow(Steam steam, string uuid) : base(steam, uuid) {}
 
 	public override void PostInitialize()
 	{
-		launchButton = panel.GetControlByID<ButtonControl>("launchbutton");
-		cancelButton = panel.GetControlByID<ButtonControl>("cancelbutton");
+		launchButton = panel.GetControlByID<Button>("launchbutton")!;
+		cancelButton = panel.GetControlByID<Button>("cancelbutton")!;
 
-		launchButton.text = Localization.GetString("Steam_Launch");
-		cancelButton.text = Localization.GetString("vgui_Cancel");
+		launchButton.Text = Localization.GetString("Steam_Launch");
+		cancelButton.Text = Localization.GetString("vgui_Cancel");
 
 		launchButton.OnClick += Launch;
-		cancelButton.OnClick += (control) =>
+		cancelButton.OnClick += () =>
 		{
 			game.LaunchAppTaskStatus = LaunchAppTaskStatus.None;
 			windowEnvironment.RemoveWindow(this);
@@ -43,12 +43,12 @@ public class LaunchOptionsWindow : SteamWindow
 
 		foreach (LaunchConfig launchConfig in launchConfigs)
 		{
-			RadioButtonControl radioButton = new RadioButtonControl(panel.RootControl);
-			radioButton.x = 20;
-			radioButton.y = 32 + radioButtons.Count * 30;
-			radioButton.width = 300;
-			radioButton.height = 24;
-			radioButton.text = launchConfig.Description;
+			RadioButton radioButton = new RadioButton();
+			radioButton.X = 20;
+			radioButton.Y = 32 + radioButtons.Count * 30;
+			radioButton.Width = 300;
+			radioButton.Height = 24;
+			radioButton.Text = launchConfig.Description;
 			radioButtons.Add(radioButton);
 			panel.RootControl.AddChild(radioButton);
 			radioButton.OnSelected += (selected) =>
@@ -80,14 +80,14 @@ public class LaunchOptionsWindow : SteamWindow
 		base.Draw();
 
 		int y = 40;
-		foreach (RadioButtonControl radioButton in radioButtons)
+		foreach (RadioButton radioButton in radioButtons)
 		{
 			radioButton.Draw();
 			y += 30;
 		}
 	}
 
-	public void Launch(UIControl control)
+	public void Launch()
 	{
 		client.BeginLaunchGame(game, launchConfigs[selectedLaunchConfig]);
 		windowEnvironment.RemoveWindow(this);

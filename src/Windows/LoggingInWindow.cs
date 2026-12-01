@@ -7,6 +7,6 @@ public class LoggingInWindow : SteamWindow
 
 	public override void PostInitialize()
 	{
-		panel.GetControlByID<LabelControl>("loginText").text = Localization.GetString("Steam_LaunchingSteam").Replace("%s1", client.CurrentUser.AccountName);
+		panel.GetControlByID<Label>("loginText")!.Text = Localization.GetString("Steam_LaunchingSteam").Replace("%s1", client.CurrentUser.AccountName);
 	}
 }

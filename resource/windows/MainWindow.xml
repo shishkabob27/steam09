@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MainWindow title="#Steam_Root_Title" width="1000" height="660" resizable="true" minimumWidth="640" minimumHeight="480">
+	<TabView y="25" height="23" pinnedLeft="2" pinnedRight="2" onTabSelected="OnTabSelected">
+		<TabList>
+			<!-- <TabItem tabId="store" width="66" text="Store"/> -->
+			<!-- <TabItem tabId="community" width="71" text="Community" /> -->
+			<TabItem tabId="games" width="66" text="My games"/>
+			<TabItem tabId="media" width="66" text="My media"/>
+			<TabItem tabId="tools" width="66" text="Tools"/>
+		</TabList>
+	</TabView>
+	<SolidBackground backgroundColor="73, 78, 73" pinnedLeft="0" pinnedRight="0" pinnedTop="69" pinnedBottom="116">
+		<ListView id="LibraryList" pinnedLeft="0" pinnedTop="0" pinnedBottom="0" pinnedRight="0"/>
+		<ListView id="ToolsList" pinnedLeft="0" pinnedTop="0" pinnedBottom="0" pinnedRight="0"/>
+	</SolidBackground>
+	<SolidBackground id="topBar" backgroundColor="104, 106, 101" pinnedLeft="0" pinnedRight="0" pinnedTop="47" height="22" />
+	<SolidBackground backgroundColor="104, 106, 101" pinnedLeft="0" pinnedRight="0" pinnedBottom="77" height="39" >
+		<Button id="GameActionButton" pinnedRight="10" pinnedTop="7" width="98" height="24"/>
+		<Button id="PropertiesButton" pinnedRight="116" pinnedTop="7" width="98" height="24"/>
+	</SolidBackground>
+	<LargeHomeButtonControl pinnedBottom="16" pinnedLeft="31" width="100" height="52" homeIndex="0"/>
+	<LargeHomeButtonControl pinnedBottom="16" pinnedLeft="144" width="100" height="52" homeIndex="1" onClick="OnFriendsButtonClicked"/>
+	<LargeHomeButtonControl pinnedBottom="16" pinnedLeft="265" width="100" height="52" homeIndex="2"/>
+	<LargeHomeButtonControl pinnedBottom="16" pinnedLeft="384" width="100" height="52" homeIndex="3"/>
+	<LargeHomeButtonControl pinnedBottom="16" pinnedLeft="504" width="100" height="52" homeIndex="4"/>
+	<!-- <BrowserControl id="browserControl" pinnedLeft="0" pinnedRight="0" pinnedTop="90" pinnedBottom="78" zIndex="1000"/> -->
+</MainWindow>

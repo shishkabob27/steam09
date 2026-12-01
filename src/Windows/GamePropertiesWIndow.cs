@@ -4,9 +4,9 @@ using KGUI.Controls;
 
 public class GamePropertiesWindow : SteamWindow
 {
-	Game _game;
+	Game _game = null!;
 
-	ButtonControl closeButton;
+	Button closeButton = null!;
 
 	int tabIndex = 0;
 
@@ -15,23 +15,23 @@ public class GamePropertiesWindow : SteamWindow
 	public override void PostInitialize()
 	{
 
-		closeButton = panel.GetControlByID<ButtonControl>("CloseButton");
-		closeButton.text = Localization.GetString("Steam_GameProperties_Close");
+		closeButton = panel.GetControlByID<Button>("CloseButton")!;
+		closeButton.Text = Localization.GetString("Steam_GameProperties_Close");
 
 
 		// tabList = new TabList(panel, renderer, "tablist", 8, 54, 516, 320);
 		// panel.AddControl(tabList);
 
-		// tabList.Children.Add(new TabItem(panel, renderer, "tabitem_general", 0, 0, 98, 22, Localization.GetString("Steam_GameProperties_GeneralTab"), tabList));
-		// tabList.Children.Add(new TabItem(panel, renderer, "tabitem_updates", 0, 0, 98, 22, Localization.GetString("Steam_GameProperties_UpdatesTab"), tabList));
-		// tabList.Children.Add(new TabItem(panel, renderer, "tabitem_localfiles", 0, 0, 98, 22, Localization.GetString("Steam_GameProperties_LocalFilesTab"), tabList));
-		// tabList.Children.Add(new TabItem(panel, renderer, "tabitem_language", 0, 0, 98, 22, Localization.GetString("Steam_GameProperties_LanguageTab"), tabList));
+		// tabList.GetChildren().Add(new TabItem(panel, renderer, "tabitem_general", 0, 0, 98, 22, Localization.GetString("Steam_GameProperties_GeneralTab"), tabList));
+		// tabList.GetChildren().Add(new TabItem(panel, renderer, "tabitem_updates", 0, 0, 98, 22, Localization.GetString("Steam_GameProperties_UpdatesTab"), tabList));
+		// tabList.GetChildren().Add(new TabItem(panel, renderer, "tabitem_localfiles", 0, 0, 98, 22, Localization.GetString("Steam_GameProperties_LocalFilesTab"), tabList));
+		// tabList.GetChildren().Add(new TabItem(panel, renderer, "tabitem_language", 0, 0, 98, 22, Localization.GetString("Steam_GameProperties_LanguageTab"), tabList));
 
 		// tabList.SetTabSelected("tabitem_general", true);
 
 		// tabList.OnTabSelected = OnTabSelected;
 
-		// foreach (var tabItem in tabList.Children)
+		// foreach (var tabItem in tabList.GetChildren())
 		// {
 		// 	panel.AddControl(tabItem);
 		// }
@@ -45,7 +45,7 @@ public class GamePropertiesWindow : SteamWindow
 
 	public void OnTabSelected(string tabName)
 	{
-		//tabIndex = tabList.Children.IndexOf(tabList.Children.Find(x => x.ControlName == tabName));
+		//tabIndex = tabList.GetChildren().IndexOf(tabList.GetChildren().Find(x => x.ControlName == tabName));
 	}
 
 	public override void Draw()
@@ -54,14 +54,14 @@ public class GamePropertiesWindow : SteamWindow
 
 		if (tabIndex == 0) // General
 		{
-			panel.DrawText(Localization.GetString("Steam_Game_Homepage"), 32, 79, Color.FromArgb(218, 222, 214));
-			panel.DrawText(_game.Homepage, 156, 79, Color.FromArgb(255, 255, 255, 255), true, true);
+			panel.DrawText(Fonts.Default, Localization.GetString("Steam_Game_Homepage"), 32, 79, Color.FromArgb(218, 222, 214));
+			panel.DrawText(Fonts.Default, _game.Homepage, 156, 79, Color.FromArgb(255, 255, 255, 255));
 
-			panel.DrawText(Localization.GetString("Steam_Game_Developer"), 32, 109, Color.FromArgb(218, 222, 214));
-			panel.DrawText(_game.Developer, 156, 109, Color.FromArgb(255, 255, 255, 255), true, true);
+			panel.DrawText(Fonts.Default, Localization.GetString("Steam_Game_Developer"), 32, 109, Color.FromArgb(218, 222, 214));
+			panel.DrawText(Fonts.Default, _game.Developer, 156, 109, Color.FromArgb(255, 255, 255, 255));
 
-			panel.DrawText(Localization.GetString("Steam_Game_Manual"), 32, 137, Color.FromArgb(218, 222, 214));
-			panel.DrawText(_game.ManualUrl.Item1, 156, 137, Color.FromArgb(255, 255, 255, 255), true, true);
+			panel.DrawText(Fonts.Default, Localization.GetString("Steam_Game_Manual"), 32, 137, Color.FromArgb(218, 222, 214));
+			panel.DrawText(Fonts.Default, _game.ManualUrl.Item1, 156, 137, Color.FromArgb(255, 255, 255, 255));
 		}
 	}
 

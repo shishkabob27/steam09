@@ -1,8 +1,8 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.Versioning;
 using KGUI;
+using KGUI.SDL;
 using Microsoft.Win32;
-using SDL;
 using SteamKit2;
 using SteamKit2.Internal;
 
@@ -36,10 +36,6 @@ public partial class Steam
 		CheckIfAlreadyRunning();
 
 		CreateDirectories();
-
-		//SDL init
-		SDL3.SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO | SDL_InitFlags.SDL_INIT_EVENTS | SDL_InitFlags.SDL_INIT_AUDIO);
-		SDL3_ttf.TTF_Init();
 
 		if (OperatingSystem.IsWindows())
 		{
@@ -75,6 +71,7 @@ public partial class Steam
 
 		Localization.Initialize("en");
 
+		StylesManager.Instance.LoadStylesFile(Assets.GetAssetPath("resource/steam_styles.json"));
 		WindowManager.Instance.AddWindowEnvironment(new DesktopWindowEnvironment() { UUID = "desktop" });
 
 		//if no cached login, show login window
@@ -116,10 +113,18 @@ public partial class Steam
 	{
 		string steam09Path = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName);
 
-		Registry.LocalMachine.CreateSubKey("Software\\WOW6432Node\\Valve\\Steam").SetValue("InstallPath", steam09Path);
-		Registry.LocalMachine.CreateSubKey("Software\\WOW6432Node\\Valve\\Steam").SetValue("SteamPID", Process.GetCurrentProcess().Id);
-		Registry.LocalMachine.CreateSubKey("Software\\Valve\\Steam").SetValue("InstallPath", steam09Path);
-		Registry.LocalMachine.CreateSubKey("Software\\Valve\\Steam").SetValue("SteamPID", Process.GetCurrentProcess().Id);
+		//HKLM needs admin rights; without them skip these keys instead of crashing
+		try
+		{
+			Registry.LocalMachine.CreateSubKey("Software\\WOW6432Node\\Valve\\Steam").SetValue("InstallPath", steam09Path);
+			Registry.LocalMachine.CreateSubKey("Software\\WOW6432Node\\Valve\\Steam").SetValue("SteamPID", Process.GetCurrentProcess().Id);
+			Registry.LocalMachine.CreateSubKey("Software\\Valve\\Steam").SetValue("InstallPath", steam09Path);
+			Registry.LocalMachine.CreateSubKey("Software\\Valve\\Steam").SetValue("SteamPID", Process.GetCurrentProcess().Id);
+		}
+		catch (UnauthorizedAccessException)
+		{
+			Console.WriteLine("Not running as admin; skipping HKEY_LOCAL_MACHINE Steam keys");
+		}
 
 		Registry.CurrentUser.CreateSubKey("Software\\Classes\\steam\\Shell\\Open\\Command").SetValue("", $"{steam09Path}\\steam09.exe %1");
 
@@ -140,8 +145,6 @@ public partial class Steam
 	public void Shutdown()
 	{
 		TaskIcon?.Cleanup();
-		SDL3_ttf.TTF_Quit();
-		SDL3.SDL_Quit();
 	}
 
 	public void ShowMainWindow()
@@ -174,29 +177,23 @@ public partial class Steam
 
 	public void Loop()
 	{
-		const int targetFPS = 60;
-		const float targetFrameTime = 1.0f / targetFPS;
-		float frameStartTime;
-
 		while (true)
 		{
 			Update();
 			Draw();
+			WindowManager.Instance.WaitForNextFrame();
 		}
 	}
 
 	public void Update()
 	{
-		now = SDL3.SDL_GetTicks() / 1000f;
+		now = Environment.TickCount / 1000f;
 		float deltaTime = now - lastTime;
 		lastTime = now;
 
 		TaskIcon?.ProcessMessages();
 
 		manager?.RunWaitCallbacks(TimeSpan.FromSeconds(0));
-
-		// Process any queued window creation requests from background threads
-		SteamGuardAuthenticator.ProcessWindowCreationQueue();
 
 		WatchGameProcesses(deltaTime);
 

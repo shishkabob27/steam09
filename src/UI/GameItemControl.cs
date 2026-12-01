@@ -1,20 +1,21 @@
 using System.Drawing;
 using KGUI;
 using KGUI.Controls;
+using Steam09.UI;
 
 public class GameItemControl : UIControl
 {
-	public Game game;
+	public Game game = null!;
 	RemoteImageControl gameIconControl;
 	public bool highlighted = false;
 
-	private static readonly string FAVORITE_BUTTON_TEXTURE = Assets.GetAssetPath("graphics/favorite_button.png");
+	private static readonly string FAVORITE_BUTTON_TEXTURE = Assets.GetAssetPath("resource/graphics/favorite_button.png");
 
-	public GameItemControl(UIControl parent) : base(parent)
+	public GameItemControl()
 	{
-		height = 20;
+		Height = 20;
 
-		gameIconControl = new RemoteImageControl(this);
+		gameIconControl = new RemoteImageControl();
 		gameIconControl.SetSize(16, 16);
 		gameIconControl.Reposition(29, 2);
 		gameIconControl.AcceptMouseEvents = false;
@@ -32,9 +33,9 @@ public class GameItemControl : UIControl
 	{
 		base.Draw();
 
-		if (focused)
+		if (Focused)
 		{
-			DrawBox(27, 0, width - 54, height, Color.FromArgb(47, 49, 45));
+			DrawBox(27, 0, Width - 54, Height, Color.FromArgb(47, 49, 45));
 		}
 
 		gameIconControl.Draw();
@@ -44,15 +45,15 @@ public class GameItemControl : UIControl
 
 		Color downloadStatusColor = textColor;
 		if (game.Status == GameStatus.Queued || game.Status == GameStatus.Downloading || game.DownloadStatus != DownloadStatus.None || game.HasPartialDownload) downloadStatusColor = Color.FromArgb(196, 181, 80);
-		DrawText(game.Name, 49, 5, textColor);
-		DrawText(game.GetStatusString(), (width / 2) - 24, 5, downloadStatusColor);
-		DrawText(game.Developer, (width - 248), 5, (game.Status == GameStatus.NotInstalled && !game.HasPartialDownload) ? textColor : Color.FromArgb(255, 255, 255), true, true);
+		DrawText(Fonts.Default, game.Name, 49, 3, textColor);
+		DrawText(Fonts.Default, game.GetStatusString(), (Width / 2) - 24, 3, downloadStatusColor);
+		DrawText(Fonts.Default, game.Developer, (Width - 248), 3, (game.Status == GameStatus.NotInstalled && !game.HasPartialDownload) ? textColor : Color.FromArgb(255, 255, 255));
 
-		DrawTextureSheet(FAVORITE_BUTTON_TEXTURE, (width / 2) - 44, 2, game.IsFavorite ? 1 : 0, 0, 16, 16);
+		DrawTextureSheet(FAVORITE_BUTTON_TEXTURE, (Width / 2) - 44, 2, game.IsFavorite ? 1 : 0, 0, 16, 16);
 	}
 
 	public Rect GetFavoriteIconRect()
 	{
-		return new Rect{ X = (width / 2) - 44, Y = 2, W = 16, H = 16 };
+		return new Rect{ X = (Width / 2) - 44, Y = 2, W = 16, H = 16 };
 	}
 }

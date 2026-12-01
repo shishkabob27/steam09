@@ -4,51 +4,51 @@ using KGUI.Controls;
 
 public class InstallGameWindow : SteamWindow
 {
-	Game game;
+	Game game = null!;
 
-	ButtonControl backButton;
-	ButtonControl nextButton;
-	ButtonControl cancelButton;
+	Button backButton = null!;
+	Button nextButton = null!;
+	Button cancelButton = null!;
 
 	int screen = 0; //0 - info, 1 - shortcuts
 
-	string gameSize; //In MB
+	string gameSize = ""; //In MB
 	int diskSpaceAvailable; //In MB
 
 	public InstallGameWindow(Steam steam, string uuid) : base(steam, uuid) {}
 
 	public override void PostInitialize()
 	{
-		backButton = panel.GetControlByID<ButtonControl>("BackButton");
-		nextButton = panel.GetControlByID<ButtonControl>("NextButton");
-		cancelButton = panel.GetControlByID<ButtonControl>("CancelButton");
+		backButton = panel.GetControlByID<Button>("BackButton")!;
+		nextButton = panel.GetControlByID<Button>("NextButton")!;
+		cancelButton = panel.GetControlByID<Button>("CancelButton")!;
 
-		backButton.text = Localization.GetString("WizardPanel_Back");
-		cancelButton.text = Localization.GetString("vgui_Cancel");
+		backButton.Text = Localization.GetString("WizardPanel_Back");
+		cancelButton.Text = Localization.GetString("vgui_Cancel");
 
-		backButton.enabled = false;
+		backButton.Enabled = false;
 
-		backButton.OnClick += (backButton) =>
+		backButton.OnClick += () =>
 		{
 			screen = 0;
-			backButton.enabled = false;
+			backButton.Enabled = false;
 		};
 
-		nextButton.OnClick += async (nextButton) =>
+		nextButton.OnClick += () =>
 		{
 			if (screen == 0)
 			{
-				backButton.enabled = true;
+				backButton.Enabled = true;
 				screen = 1;
 			}
 			else if (screen == 1)
 			{
-				client.DownloadManager.DownloadGame(game.AppID);
+				_ = client.DownloadManager.DownloadGame(game.AppID);
 				windowEnvironment.RemoveWindow(this);
 			}
 		};
 
-		cancelButton.OnClick += (cancelButton) =>
+		cancelButton.OnClick += () =>
 		{
 			windowEnvironment.RemoveWindow(this);
 		};
@@ -70,22 +70,22 @@ public class InstallGameWindow : SteamWindow
 
 		if (game == null) return;
 
-		nextButton.text = screen == 0 ? Localization.GetString("WizardPanel_Next") : Localization.GetString("Steam_Install");
+		nextButton.Text = screen == 0 ? Localization.GetString("WizardPanel_Next") : Localization.GetString("Steam_Install");
 
 		if (screen == 0)
 		{
 			//draw info screen
-			panel.DrawText(Localization.GetString("Steam_InstallGameInfo").Replace("%game%", game.Name), 30, 56, Color.FromArgb(255, 255, 255, 255));
+			panel.DrawText(Fonts.Default, Localization.GetString("Steam_InstallGameInfo").Replace("%game%", game.Name), 30, 56, Color.FromArgb(255, 255, 255, 255));
 
-			panel.DrawText(Localization.GetString("Steam_ScanCDKey_SpaceRequired"), 30, 120, Color.FromArgb(255, 255, 255, 255));
-			panel.DrawText(Localization.GetString("Steam_ScanCDKey_SpaceAvailable"), 30, 145, Color.FromArgb(255, 255, 255, 255));
+			panel.DrawText(Fonts.Default, Localization.GetString("Steam_ScanCDKey_SpaceRequired"), 30, 120, Color.FromArgb(255, 255, 255, 255));
+			panel.DrawText(Fonts.Default, Localization.GetString("Steam_ScanCDKey_SpaceAvailable"), 30, 145, Color.FromArgb(255, 255, 255, 255));
 
-			panel.DrawText($"{gameSize} MB", (GetInternalWidth() / 2) + 10, 120, Color.FromArgb(255, 255, 255, 255));
-			panel.DrawText($"{diskSpaceAvailable} MB", (GetInternalWidth() / 2) + 10, 145, Color.FromArgb(255, 255, 255, 255));
+			panel.DrawText(Fonts.Default, $"{gameSize} MB", (GetInternalWidth() / 2) + 10, 120, Color.FromArgb(255, 255, 255, 255));
+			panel.DrawText(Fonts.Default, $"{diskSpaceAvailable} MB", (GetInternalWidth() / 2) + 10, 145, Color.FromArgb(255, 255, 255, 255));
 		}
 		else if (screen == 1)
 		{
-			panel.DrawText($"TODO: Shortcuts screen", 30, 56, Color.FromArgb(255, 255, 255, 255));
+			panel.DrawText(Fonts.Default, $"TODO: Shortcuts screen", 30, 56, Color.FromArgb(255, 255, 255, 255));
 		}
 	}
 

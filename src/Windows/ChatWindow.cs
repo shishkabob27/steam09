@@ -10,8 +10,8 @@
 
 // 	ListControl MessageListControl;
 
-// 	TextEntryControl MessageInputControl;
-// 	ButtonControl SendMessageButtonControl;
+// 	TextEntry MessageInputControl;
+// 	Button SendMessageButtonControl;
 
 // 	public ChatWindow(Steam steam, string title, int width, int height, bool resizable = false, int minimumWidth = 0, int minimumHeight = 0, Friend friend = null) : base(steam, title, width, height, resizable, minimumWidth, minimumHeight)
 // 	{
@@ -43,20 +43,20 @@
 // 		MessageListControl = new ListControl(panel, renderer, "messageListControl", 9, 132, 1, 1);
 // 		panel.AddControl(MessageListControl);
 
-// 		MessageInputControl = new TextEntryControl(panel, renderer, "messageInputControl", 9, 0, 1, 44);
+// 		MessageInputControl = new TextEntry(panel, renderer, "messageInputControl", 9, 0, 1, 44);
 // 		panel.AddControl(MessageInputControl);
 
-// 		SendMessageButtonControl = new ButtonControl(panel, renderer, "sendMessageButtonControl", 9, 0, 56, 44, "Send", 1);
+// 		SendMessageButtonControl = new Button(panel, renderer, "sendMessageButtonControl", 9, 0, 56, 44, "Send", 1);
 // 		panel.AddControl(SendMessageButtonControl);
 
 // 		SendMessageButtonControl.OnClick = () =>
 // 		{
-// 			SendMessage(MessageInputControl.text);
+// 			SendMessage(MessageInputControl.Text);
 // 		};
 
 // 		MessageInputControl.OnEnterPressed = () =>
 // 		{
-// 			SendMessage(MessageInputControl.text);
+// 			SendMessage(MessageInputControl.Text);
 // 		};
 
 // 		LoadChatHistory();
@@ -89,7 +89,7 @@
 // 	{
 // 		if (string.IsNullOrWhiteSpace(message)) return;
 // 		Steam.Instance.steamFriends.SendChatMessage(FriendSteamID, EChatEntryType.ChatMsg, message);
-// 		MessageInputControl.text = "";
+// 		MessageInputControl.Text = "";
 
 // 		ChatMessage chatMessage = new ChatMessage
 // 		{
@@ -114,7 +114,7 @@
 // 	{
 // 		bool isAtBottom = MessageListControl.IsAtBottom();
 
-// 		MessageListControl.Children.Add(new ChatMessageControl(panel, renderer, "chatMessageControl", 0, 0, message.SenderSteamID, message.Message, message.PersonaState, message.GamePlayedID, height: 18));
+// 		MessageListControl.GetChildren().Add(new ChatMessageControl(panel, renderer, "chatMessageControl", 0, 0, message.SenderSteamID, message.Message, message.PersonaState, message.GamePlayedID, height: 18));
 
 // 		if (isAtBottom)
 // 		{
@@ -126,11 +126,11 @@
 // 	{
 // 		base.Update(deltaTime);
 
-// 		MessageListControl.width = mWidth - 18;
-// 		MessageListControl.height = mHeight - 82 - MessageListControl.y;
+// 		MessageListControl.Width = mWidth - 18;
+// 		MessageListControl.Height = mHeight - 82 - MessageListControl.y;
 
 // 		MessageInputControl.y = mHeight - 74;
-// 		MessageInputControl.width = mWidth - 73 - 9;
+// 		MessageInputControl.Width = mWidth - 73 - 9;
 
 // 		SendMessageButtonControl.x = mWidth - 65;
 // 		SendMessageButtonControl.y = mHeight - 74;
@@ -146,7 +146,7 @@
 // 		FriendItemControl.Draw();
 
 // 		//background
-// 		panel.DrawBox(MessageListControl.x, MessageListControl.y, MessageListControl.width, MessageListControl.height, new Color(37, 37, 37, 255));
+// 		panel.DrawBox(MessageListControl.x, MessageListControl.y, MessageListControl.Width, MessageListControl.Height, new Color(37, 37, 37, 255));
 // 		MessageListControl.Draw();
 
 // 		//message input

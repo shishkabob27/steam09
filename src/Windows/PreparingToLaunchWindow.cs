@@ -4,8 +4,8 @@ using KGUI.Controls;
 
 public class PreparingToLaunchWindow : SteamWindow
 {
-	Game game;
-	LaunchConfig launchConfig;
+	Game? game;
+	LaunchConfig launchConfig = null!;
 
 	float time = 0;
 	bool done = false;
@@ -48,6 +48,6 @@ public class PreparingToLaunchWindow : SteamWindow
 		if (game == null) return;
 
 		int stage = (int)Math.Min((time * 3) + 1, 3);
-		panel.DrawText(Localization.GetString($"SteamUI_JoinDialog_PreparingToPlay{stage}").Replace("%s1", game.Name), 28, 48, Color.FromArgb(230, 236, 224));
+		panel.DrawText(Fonts.Default, Localization.GetString($"SteamUI_JoinDialog_PreparingToPlay{stage}").Replace("%s1", game.Name), 28, 48, Color.FromArgb(230, 236, 224));
 	}
 }

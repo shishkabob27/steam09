@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LaunchOptionsWindow title="Steam Guard" width="400" height="160" resizable="false">
+	<Button id="launchbutton" pinnedRight="118" pinnedBottom="10" width="98" height="24" text="Launch" />
+	<Button id="cancelbutton" pinnedRight="10" pinnedBottom="10" width="98" height="24" text="Cancel" />
+</LaunchOptionsWindow>

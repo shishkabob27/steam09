@@ -1,13 +1,12 @@
-using KGUI;
 using KGUI.Controls;
-using SteamKit2;
+using System.Drawing;
 
 public class FriendsWindow : SteamWindow
 {
-	FriendItemControl SelfFriendItemControl;
+	FriendItemControl SelfFriendItemControl = null!;
 	public List<FriendItemControl> FriendItemControls = new List<FriendItemControl>();
 
-	ListViewControl FriendListControl;
+	ListView FriendListControl = null!;
 
 	public FriendsWindow(Steam steam, string uuid) : base(steam, uuid) {}
 
@@ -15,12 +14,11 @@ public class FriendsWindow : SteamWindow
 	{		
 		backendWindow.SetTitle($"Friends - {client.CurrentUser.AccountName}");
 		
-		FriendListControl = panel.GetControlByID<ListViewControl>("friendListControl");
+		FriendListControl = panel.GetControlByID<ListView>("friendListControl")!;
 
-		FriendListControl.AddChild(new SolidBackgroundControl(FriendListControl) { height = 12 });
 
 		//self
-		FriendItemControl selfFriendItemControl = new FriendItemControl(FriendListControl);
+		FriendItemControl selfFriendItemControl = new FriendItemControl();
 		selfFriendItemControl.SetSize(200, 48);
 		selfFriendItemControl.SetSelf(client.CurrentUser);
 		selfFriendItemControl.Self = true;
@@ -29,11 +27,7 @@ public class FriendsWindow : SteamWindow
 		FriendListControl.AddChild(selfFriendItemControl);
 		FriendItemControls.Add(selfFriendItemControl);
 
-		FriendListControl.AddChild(new SolidBackgroundControl(FriendListControl) { height = 8 });
-
 		LoadFriendList();
-
-		FriendListControl.AddChild(new SolidBackgroundControl(FriendListControl) { height = 8 });
 
 		panel.SetFocus(FriendListControl);
 	}
@@ -42,7 +36,7 @@ public class FriendsWindow : SteamWindow
 	{
 		foreach (var friend in client.Friends)
 		{
-			FriendItemControl friendItemControl = new FriendItemControl(FriendListControl);
+			FriendItemControl friendItemControl = new FriendItemControl();
 			friendItemControl.SetSize(200, 48);
 			friendItemControl.SetFriend(friend);
 
@@ -58,7 +52,7 @@ public class FriendsWindow : SteamWindow
 
 	public void UpdateFriend(Friend friend)
 	{
-		FriendItemControl friendItemControl = FriendItemControls.Find(f => f.Friend.SteamID == friend.SteamID);
+		FriendItemControl? friendItemControl = FriendItemControls.Find(f => f.Friend.SteamID == friend.SteamID);
 		if (friendItemControl != null)
 		{
 			friendItemControl.SetFriend(friend);

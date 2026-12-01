@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SteamGuardWindow title="Steam Guard" width="300" height="150" resizable="false">
+	<Label id="PromptLabel" x="12" y="30" width="280" height="24" text="" textAlignment="center"/>
+	<TextEntry id="CodeEdit" x="10" y="80" width="200" height="24" textHidden="false" maxChars="5" OnEnterPressed="OnEnterCode" />
+	<Button id="EnterButton" x="155" y="110" width="125" height="24" text="Enter" onClick="OnEnterCode"/>
+</SteamGuardWindow>

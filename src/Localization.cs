@@ -6,7 +6,7 @@ public static class Localization
 
 	public static void Initialize(string language)
 	{
-		string path = $"resources/locales/{language}.json";
+		string path = $"resource/locales/{language}.json";
 		if (File.Exists(path))
 		{
 			string json = File.ReadAllText(path);

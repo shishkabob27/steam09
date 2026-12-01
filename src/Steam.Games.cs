@@ -171,26 +171,34 @@ public partial class Steam
 
 	public async Task RunInstallScripts(Game game)
 	{
-		if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+		//always move on to the launch, even if a step below throws
+		try
+		{
+			RunInstallProcesses(game);
+		}
+		catch (Exception e)
+		{
+			Console.WriteLine("Install script failed: " + e);
+		}
+		finally
 		{
 			CompleteInstallScript(game);
-			return;
 		}
+	}
+
+	void RunInstallProcesses(Game game)
+	{
+		if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+			return;
 
 		KeyValue? appInfo = LibraryDataCache.GetAppInfo(game.AppID);
 		if (appInfo == null)
-		{
-			CompleteInstallScript(game);
 			return;
-		}
 
 		var installScript = appInfo["install"];
 		if (installScript == KeyValue.Invalid)
-		{
-			CompleteInstallScript(game);
 			return;
-		}
-		
+
 		var RunProcesses = installScript["Run Process"];
 		if (RunProcesses != KeyValue.Invalid)
 		{
@@ -237,15 +245,13 @@ public partial class Steam
 
 				int installSuccess = RunInstallProcess(processPath, arguments);
 
-				//set run key value to 1
+				//mark as done (1) so it does not run again; same key and value name GetRunKeyRegistryValue reads
 				if (!string.IsNullOrEmpty(preReqRun))
 				{
-					Registry.LocalMachine.SetValue($"{preReqRun}" + ProcessName, installSuccess == 0 ? "1" : "0", RegistryValueKind.DWord);
+					SetRunKeyRegistryValue(preReqRun, ProcessName, installSuccess);
 				}
 			}
 		}
-
-		CompleteInstallScript(game);
 	}
 
 	void CompleteInstallScript(Game game)
@@ -255,7 +261,15 @@ public partial class Steam
 
 	static void SetRunKeyRegistryValue(string preReqRun, string processName, int installSuccess)
 	{
-		Registry.LocalMachine.SetValue($"{preReqRun}" + processName, installSuccess == 0 ? "1" : "0", RegistryValueKind.DWord);
+		try
+		{
+			using RegistryKey key = Registry.LocalMachine.CreateSubKey(preReqRun);
+			key.SetValue(processName, installSuccess == 0 ? 1 : 0, RegistryValueKind.DWord);
+		}
+		catch (UnauthorizedAccessException)
+		{
+			Console.WriteLine($"No admin rights; could not mark {processName} as installed");
+		}
 	}
 
 	static bool GetRunKeyRegistryValue(string preReqRun, string processName)

@@ -1,0 +1,195 @@
+{
+    "settings": {
+        "custom_window_decorations": true,
+        "fade_window": true
+    },
+    "colors": {
+        "WindowBG": "70 70 70",
+        "WindowBorder": "104 106 101",
+        "WindowTitleBarBG": "90 106 80",
+        "WindowTitleText": "216 222 211",
+        "WindowTitleTextHover": "141 146 121",
+        "WindowCorner": "0 0 0 0",
+
+        "Text": "255 255 255",
+        "TextHover": "196 181 80",
+        "TextDisabled": "121 126 121",
+
+        "ButtonFace": "85 88 82",
+        "ButtonFaceDisabled": "70 70 70",
+        "ButtonBorder": "7 4 12",
+        "ButtonBorderActive": "196 181 80",
+        "ButtonBorderDisabled": "53 53 55",
+
+        "EntryBG": "85 85 85",
+        "EntryBorder": "20 20 20",
+        "EntryCorner": "65 66 66",
+
+        "CheckBG": "85 85 85",
+        "CheckBGDisabled": "70 70 70",
+        "CheckBorder": "20 20 20",
+        "CheckBorderFocus": "196 181 80",
+        "CheckMark": "196 181 80",
+        "CheckMarkDisabled": "121 126 121",
+
+        "TabBG": "WindowBG",
+		"TabBGSelected": "WindowBorder",
+		"TabBorder": "116 116 116",
+        "TabBorderCorner": "93 93 93"
+    },
+    "window": {
+        "content": { "left": 1, "top": 21, "right": 1, "bottom": 1 },
+        "frame": [
+            "line( 0, 0, width, 0, WindowBorder )",
+            "line( 0, 0, 0, height, WindowBorder )",
+            "line( width, 0, width, height, WindowBorder )",
+            "line( 0, height, width, height, WindowBorder )",
+            "fill( 0, 0, width + 1, 21, WindowTitleBarBG )",
+
+            "point( 0, 0, WindowCorner )",
+            "point( width, 0, WindowCorner )",
+            "point( 0, height, WindowCorner )",
+            "point( width, height, WindowCorner )"
+        ],
+        "title": {
+            "x": "6",
+            "y": "1",
+            "height": "21",
+            "font": "Default",
+            "color": "WindowTitleText"
+        },
+        "drag": { "x": "0", "y": "0", "width": "width + 1", "height": "21" },
+        "resize": { "edge": 2, "corner": 21 },
+        "buttons": {
+            "align": "right",
+            "x": "3",
+            "y": "0",
+            "gap": 0,
+            "order": [ "minimize", "close" ],
+            "minimize": {
+                "width": "15",
+                "height": "21",
+                "normal": [ "fill( 4, 14, 7, 2, WindowTitleText )" ],
+                "hover": [ "fill( 4, 14, 7, 2, WindowTitleTextHover )" ]
+            },
+            "close": {
+                "width": "15",
+                "height": "21",
+                "normal": [
+                    "line( 3, 7, 10, 14, WindowTitleText )",
+                    "line( 4, 7, 11, 14, WindowTitleText )",
+                    "line( 10, 7, 3, 14, WindowTitleText )",
+                    "line( 11, 7, 4, 14, WindowTitleText )",
+					"line( 3, 8, 10, 15, WindowTitleText )",
+                    "line( 4, 8, 11, 15, WindowTitleText )",
+                    "line( 10, 8, 3, 15, WindowTitleText )",
+                    "line( 11, 8, 4, 15, WindowTitleText )"
+                ],
+                "hover": [
+                    "line( 3, 7, 10, 14, WindowTitleTextHover )",
+                    "line( 4, 7, 11, 14, WindowTitleTextHover )",
+                    "line( 10, 7, 3, 14, WindowTitleTextHover )",
+                    "line( 11, 7, 4, 14, WindowTitleTextHover )",
+					"line( 3, 8, 10, 15, WindowTitleTextHover )",
+                    "line( 4, 8, 11, 15, WindowTitleTextHover )",
+                    "line( 10, 8, 3, 15, WindowTitleTextHover )",
+                    "line( 11, 8, 4, 15, WindowTitleTextHover )"
+                ]
+            }
+        }
+    },
+    "fonts": {
+        "Default": {
+            "path": "resource/fonts/tahoma.ttf",
+            "size": 11
+        },
+        "Small": {
+            "path": "resource/fonts/tahoma.ttf",
+            "size": 9
+        }
+    },
+    "appearances": {
+	"Button": {
+            "render": {
+                "normal": [
+                    "fill( 1, 1, width - 1, height - 1, ButtonFace )",
+                    "line( 1, 0, width - 1, 0, ButtonBorder )",
+                    "line( 0, 1, 0, height - 1, ButtonBorder )",
+                    "line( 1, height, width - 1, height, ButtonBorder )",
+                    "line( width, 1, width, height - 1, ButtonBorder )"
+                ],
+                "hover": "normal",
+                "active": [
+                    "fill( 1, 1, width - 1, height - 1, ButtonFace )",
+                    "line( 1, 0, width - 1, 0, ButtonBorderActive )",
+                    "line( 0, 1, 0, height - 1, ButtonBorderActive )",
+                    "line( 1, height, width - 1, height, ButtonBorderActive )",
+                    "line( width, 1, width, height - 1, ButtonBorderActive )"
+                ],
+                "disabled": [
+                    "fill( 1, 1, width - 1, height - 1, ButtonFaceDisabled )",
+                    "line( 1, 0, width - 1, 0, ButtonBorderDisabled )",
+                    "line( 0, 1, 0, height - 1, ButtonBorderDisabled )",
+                    "line( 1, height, width - 1, height, ButtonBorderDisabled )",
+                    "line( width, 1, width, height - 1, ButtonBorderDisabled )"
+                ]
+            }
+        },
+        "TextEntry": {
+            "render": {
+                "normal": [
+                    "fill( 1, 1, width - 1, height - 1, EntryBG )",
+                    "line( 1, 0, width - 1, 0, EntryBorder )",
+                    "line( 0, 1, 0, height - 1, EntryBorder )",
+                    "line( 1, height, width - 1, height, EntryBorder )",
+                    "line( width, 1, width, height - 1, EntryBorder )",
+                    "point( 1, 1, EntryCorner )",
+                    "point( width - 1, 1, EntryCorner )",
+                    "point( 1, height - 1, EntryCorner )",
+                    "point( width - 1, height - 1, EntryCorner )"
+                ]
+            }
+        },
+        "Checkbox": {
+            "render": {
+                "normal": ["image(0, 0, resource/graphics/checkbox/chkUnselStd.tga)"],
+                "focus": ["image(0, 0, resource/graphics/checkbox/chkUnselFocus.tga)"],
+                "active": "focus",
+                "checked": ["image(0, 0, resource/graphics/checkbox/chkSelStd.tga)"],
+                "checked_focused": ["image(0, 0, resource/graphics/checkbox/chkSelFocus.tga)"],
+                "disabled": ["image(0, 0, resource/graphics/checkbox/chkUnselDis.tga)"],
+                "checked_disabled": ["image(0, 0, resource/graphics/checkbox/chkSelDis.tga)"]
+            }
+        },
+        "RadioButton": {
+            "render": {
+                "normal": ["image(0, 0, resource/graphics/radio/radUnselStd.tga)"],
+                "focus": ["image(0, 0, resource/graphics/radio/radUnselFocus.tga)"],
+                "active": "focus",
+                "selected": ["image(0, 0, resource/graphics/radio/radSelStd.tga)"],
+                "selected_focused": ["image(0, 0, resource/graphics/radio/radSelFocus.tga)"],
+                "disabled": ["image(0, 0, resource/graphics/radio/radUnselDis.tga)"],
+                "selected_disabled": ["image(0, 0, resource/graphics/radio/radSelDis.tga)"]
+            }
+        },
+        "TabItem": {
+            "render": {
+                "normal": [
+					"fill( 1, 1, width - 1, height - 1, TabBG )",
+					"line( 1, 0, width - 1, 0, TabBorder )",
+					"line( 0, 1, 0, height - 1, TabBorder )",
+					"line( width, 1, width, height - 1, TabBorder )",
+					"point( 1, 1, TabBorderCorner )",
+					"point( width - 1, 1, TabBorderCorner )"
+				],
+                "hover": "normal",
+                "selected": [
+					"fill( 1, 1, width - 1, height - 1, TabBGSelected )",
+					"line( 1, 0, width - 1, 0, TabBorder )",
+					"line( 0, 1, 0, height - 1, TabBorder )",
+					"line( width, 1, width, height - 1, TabBorder )"
+				]
+            }
+        }
+    }
+}

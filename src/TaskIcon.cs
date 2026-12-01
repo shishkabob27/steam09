@@ -156,7 +156,7 @@ public class TaskIcon
         hwnd = CreateWindowEx(0, className, "HiddenTrayWnd", 0, 0, 0, 0, 0,
             IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
 
-        LoadIconFromFile("resources/taskicon/steam_tray.ico");
+        LoadIconFromFile("resource/taskicon/steam_tray.ico");
 
         nid = new NOTIFYICONDATA
         {

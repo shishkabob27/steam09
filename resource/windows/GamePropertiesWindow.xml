@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GamePropertiesWindow title="Properties" width="516" height="400" resizable="false">
+	<TabView x="8" y="11" height="23" pinnedLeft="9" pinnedRight="9">
+		<TabList>
+			<TabItem tabId="general" width="98" text="General"/>
+			<TabItem tabId="updates" width="98" text="Updates"/>
+			<TabItem tabId="localfiles" width="98" text="Local files"/>
+			<TabItem tabId="language" width="98" text="Language"/>
+		</TabList>
+	</TabView>
+	<SolidBackground backgroundColor="103, 106, 101" pinnedLeft="7" pinnedTop="33" pinnedRight="7" pinnedBottom="45"/>
+	<Button id="CloseButton" pinnedRight="10" pinnedBottom="10" width="72" height="24" onClick="OnCloseButtonClicked"/>
+</GamePropertiesWindow>

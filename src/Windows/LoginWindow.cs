@@ -6,26 +6,26 @@ using SteamKit2.Authentication;
 
 public class LoginWindow : SteamWindow
 {
-	TextEntryControl UsernameEdit;
-	TextEntryControl PasswordEdit;
+	TextEntry UsernameEdit = null!;
+	TextEntry PasswordEdit = null!;
 
-	CheckboxControl RememberPasswordCheckbox;
+	Checkbox RememberPasswordCheckbox = null!;
 
-	ButtonControl LoginButton;
+	Button LoginButton = null!;
 
 	bool isLoggingIn = false;
-	private AuthSession _authSession;
+	private AuthSession? _authSession;
 
 	public LoginWindow(Steam client, string uuid) : base(client, uuid) {}
 	
 	public override void PostInitialize()
 	{
-		UsernameEdit = panel.GetControlByID<TextEntryControl>("UserNameEdit");
-		PasswordEdit = panel.GetControlByID<TextEntryControl>("PasswordEdit");
+		UsernameEdit = panel.GetControlByID<TextEntry>("UserNameEdit")!;
+		PasswordEdit = panel.GetControlByID<TextEntry>("PasswordEdit")!;
 	
-		LoginButton = panel.GetControlByID<ButtonControl>("LoginButton");
+		LoginButton = panel.GetControlByID<Button>("LoginButton")!;
 
-		RememberPasswordCheckbox = panel.GetControlByID<CheckboxControl>("RememberPasswordCheckbox");
+		RememberPasswordCheckbox = panel.GetControlByID<Checkbox>("RememberPasswordCheckbox")!;
 
 		Steam.Instance.manager.Subscribe<SteamClient.ConnectedCallback>(OnConnected);
 		Steam.Instance.manager.Subscribe<SteamClient.DisconnectedCallback>(OnDisconnected);
@@ -35,10 +35,10 @@ public class LoginWindow : SteamWindow
 	{
 		base.Update(deltaTime);
 
-		UsernameEdit.enabled = !isLoggingIn;
-		PasswordEdit.enabled = !isLoggingIn;
-		LoginButton.enabled = !isLoggingIn && !string.IsNullOrWhiteSpace(UsernameEdit.text) && !string.IsNullOrWhiteSpace(PasswordEdit.text);
-		RememberPasswordCheckbox.enabled = !isLoggingIn;
+		UsernameEdit.Enabled = !isLoggingIn;
+		PasswordEdit.Enabled = !isLoggingIn;
+		LoginButton.Enabled = !isLoggingIn && !string.IsNullOrWhiteSpace(UsernameEdit.Text) && !string.IsNullOrWhiteSpace(PasswordEdit.Text);
+		RememberPasswordCheckbox.Enabled = !isLoggingIn;
 	}
 
 	void OnCancel()
@@ -58,8 +58,17 @@ public class LoginWindow : SteamWindow
 
 	void AttemptSteamLogin()
 	{
-		Console.WriteLine($"Attempting login for user '{UsernameEdit.text}'");
+		Console.WriteLine($"Attempting login for user '{UsernameEdit.Text}'");
 		isLoggingIn = true;
+
+		// Still connected after a rejected saved login: Connect() would drop the
+		// connection (and reset isLoggingIn), so authenticate on it directly
+		if (Steam.Instance.steamClient.IsConnected)
+		{
+			BeginAuth();
+			return;
+		}
+
 		Steam.Instance.steamClient.Connect();
 	}
 
@@ -68,7 +77,15 @@ public class LoginWindow : SteamWindow
 		isLoggingIn = false;
 	}
 
-	async void OnConnected(SteamClient.ConnectedCallback callback)
+	void OnConnected(SteamClient.ConnectedCallback callback)
+	{
+		// Only the window whose Login button started this connect should answer it
+		if (!isLoggingIn) return;
+
+		BeginAuth();
+	}
+
+	void BeginAuth()
 	{
 		// Run authentication on background thread to avoid blocking UI
 		_ = Task.Run(async () =>
@@ -79,8 +96,8 @@ public class LoginWindow : SteamWindow
 
 				_authSession = await Steam.Instance.steamClient.Authentication.BeginAuthSessionViaCredentialsAsync(new AuthSessionDetails()
 				{
-					Username = UsernameEdit.text,
-					Password = PasswordEdit.text,
+					Username = UsernameEdit.Text,
+					Password = PasswordEdit.Text,
 					Authenticator = new SteamGuardAuthenticator(),
 					IsPersistentSession = RememberPasswordCheckbox.selected,
 				});
@@ -88,6 +105,10 @@ public class LoginWindow : SteamWindow
 				var pollResponse = await _authSession.PollingWaitForResultAsync();
 
 				windowEnvironment.RemoveWindow<SteamGuardWindow>("steam_guard_window");
+
+				// Set before LogOn so OnLoggedOn always sees this user
+				Steam.Instance.RememberLogin = RememberPasswordCheckbox.selected;
+				Steam.Instance.CurrentUser = new User(0, pollResponse.AccountName, "", pollResponse.RefreshToken, null);
 
 				// Logon to Steam with the access token we have received
 				// Note that we are using RefreshToken for logging on here
@@ -99,8 +120,8 @@ public class LoginWindow : SteamWindow
 					LoginID = 0x73743039,
 				});
 
-				Steam.Instance.CurrentUser = new User(0, pollResponse.AccountName, "", pollResponse.RefreshToken, null);
-
+				// This window is done; stop it from reacting to later connects
+				isLoggingIn = false;
 				windowEnvironment.RemoveWindow(this);
 			}
 			catch (System.Exception e)

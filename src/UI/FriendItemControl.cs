@@ -2,11 +2,12 @@ using System.Drawing;
 using KGUI;
 using KGUI.Controls;
 using SteamKit2;
+using Steam09.UI;
 
 public class FriendItemControl : UIControl
 {
 	public RemoteImageControl AvatarImage;
-	private static readonly string AVATAR_BORDER_TEXTURE = Assets.GetAssetPath("graphics/avatar_border.png");
+	private static readonly string AVATAR_BORDER_TEXTURE = Assets.GetAssetPath("resource/graphics/avatar_border.png");
 
 	public Friend Friend;
 
@@ -15,7 +16,7 @@ public class FriendItemControl : UIControl
 
 	public int XOffset = 20;
 
-	public FriendItemControl(UIControl parent) : base(parent)
+	public FriendItemControl()
 	{
 	}
 
@@ -48,7 +49,7 @@ public class FriendItemControl : UIControl
 
 		if (AvatarImage == null)
 		{
-			AvatarImage = new RemoteImageControl(this);
+			AvatarImage = new RemoteImageControl();
 			AddChild(AvatarImage);
 			AvatarImage.SetSize(32, 32);
 			AvatarImage.Reposition(XOffset + 8, 8);
@@ -62,7 +63,7 @@ public class FriendItemControl : UIControl
 		base.Draw();
 
 		// background
-		if (!Self || DrawBackground) DrawBox(XOffset, 0, width - XOffset, height, Color.FromArgb(58, 58, 60));
+		if (!Self || DrawBackground) DrawBox(XOffset, 0, Width - XOffset, Height, Color.FromArgb(58, 58, 60));
 
 		// //border
 		if (Friend.PersonaState == EPersonaState.Offline) DrawTextureSheet(AVATAR_BORDER_TEXTURE, XOffset + 4, 4, 0, 0, 40, 40);
@@ -75,7 +76,7 @@ public class FriendItemControl : UIControl
 		else nameColor = Color.FromArgb(128, 163, 185);
 
 		//name
-		DrawText(Friend.PersonaName, XOffset + 52, 9, nameColor, bold: true);
+		DrawText(Fonts.Default, Friend.PersonaName, XOffset + 52, 9, nameColor);
 
 		//status
 		Color statusColor;
@@ -89,7 +90,7 @@ public class FriendItemControl : UIControl
 		else statusText = "Online";
 
 		//game played
-		DrawText(statusText, XOffset + 52, 21, statusColor);
-		if (Friend.GamePlayed != 0) DrawText(Friend.GamePlayedName, XOffset + 52, 33, statusColor);
+		DrawText(Fonts.Default, statusText, XOffset + 52, 21, statusColor);
+		if (Friend.GamePlayed != 0) DrawText(Fonts.Default, Friend.GamePlayedName, XOffset + 52, 33, statusColor);
 	}
 }

@@ -2,10 +2,11 @@ using System.Drawing;
 using KGUI;
 using KGUI.Controls;
 using Newtonsoft.Json;
+using Steam09.UI;
 
 public class MainWindow : SteamWindow
 {
-	private static readonly string RESIZE_TEXTURE = Assets.GetAssetPath("graphics/resizer.png");
+	private static readonly string RESIZE_TEXTURE = Assets.GetAssetPath("resource/graphics/resizer.png");
 
 	bool inBrowserWindow = false;
 	bool browserInitialized = false;
@@ -17,16 +18,16 @@ public class MainWindow : SteamWindow
 	// BrowserButtonControl StopButton;
 	// BrowserButtonControl HomeButton;
 
-	SolidBackgroundControl topBar;
+	SolidBackground topBar = null!;
 
-	ButtonControl GameActionButton; // Install, Launch
-	ButtonControl PropertiesButton; // game properties
+	Button GameActionButton = null!; // Install, Launch
+	Button PropertiesButton = null!; // game properties
 
 	uint selectedGameID = uint.MaxValue;
 	uint selectedToolID = uint.MaxValue;
 
-	ListViewControl gameList;
-	ListViewControl toolsList;
+	ListView gameList = null!;
+	ListView toolsList = null!;
 
 	string currentlistView = "game";
 
@@ -50,7 +51,7 @@ public class MainWindow : SteamWindow
 
 		//browser controls
 
-		topBar = panel.GetControlByID<SolidBackgroundControl>("topBar");
+		topBar = panel.GetControlByID<SolidBackground>("topBar")!;
 		// browserControl = panel.GetControlByID<BrowserControl>("browserControl");
 
 	// 	{
@@ -82,13 +83,13 @@ public class MainWindow : SteamWindow
 	// 		};
 	// 	}
 	
-		gameList = panel.GetControlByID<ListViewControl>("LibraryList");
-		toolsList = panel.GetControlByID<ListViewControl>("ToolsList");
-		toolsList.visible = false;
-		toolsList.enabled = false;
+		gameList = panel.GetControlByID<ListView>("LibraryList")!;
+		toolsList = panel.GetControlByID<ListView>("ToolsList")!;
+		toolsList.Visible = false;
+		toolsList.Enabled = false;
 
-		GameActionButton = panel.GetControlByID<ButtonControl>("GameActionButton");
-		PropertiesButton = panel.GetControlByID<ButtonControl>("PropertiesButton");
+		GameActionButton = panel.GetControlByID<Button>("GameActionButton")!;
+		PropertiesButton = panel.GetControlByID<Button>("PropertiesButton")!;
 
 	 	CreateControls();
 	 	LoadFavorites();
@@ -96,11 +97,21 @@ public class MainWindow : SteamWindow
 		OnMyGamesTabSelected();
 	}
 
+	void OnTabSelected(string tabId)
+	{
+		switch (tabId)
+		{
+			case "store": OnStoreTabSelected(); break;
+			case "games": OnMyGamesTabSelected(); break;
+			case "tools": OnToolsTabSelected(); break;
+		}
+	}
+
 	void OnStoreTabSelected()
 	{
 		inBrowserWindow = true;
-		// browserControl.visible = true;
-		// browserControl.enabled = true;
+		// browserControl.Visible = true;
+		// browserControl.Enabled = true;
 
 		// if (!browserInitialized)
 		// {
@@ -108,55 +119,55 @@ public class MainWindow : SteamWindow
 		// }
 
 		//enable browser controls
-		// BackButton.visible = true;
-		// ForwardButton.visible = true;
-		// ReloadButton.visible = true;
-		// StopButton.visible = true;
-		// HomeButton.visible = true;
+		// BackButton.Visible = true;
+		// ForwardButton.Visible = true;
+		// ReloadButton.Visible = true;
+		// StopButton.Visible = true;
+		// HomeButton.Visible = true;
 
-		// ReloadButton.enabled = true;
-		// StopButton.enabled = true;
-		// HomeButton.enabled = true;
+		// ReloadButton.Enabled = true;
+		// StopButton.Enabled = true;
+		// HomeButton.Enabled = true;
 
-		topBar.height = 43;
+		topBar.Height = 43;
 
-		gameList.enabled = false;
-		gameList.visible = false;
+		gameList.Enabled = false;
+		gameList.Visible = false;
 
-		toolsList.enabled = false;
-		toolsList.visible = false;
+		toolsList.Enabled = false;
+		toolsList.Visible = false;
 	}
 
 	void OnMyGamesTabSelected()
 	{
 		inBrowserWindow = false;
-		// browserControl.visible = false;
-		// browserControl.enabled = false;
+		// browserControl.Visible = false;
+		// browserControl.Enabled = false;
 
 		//disable browser controls
-		// BackButton.visible = false;
-		// ForwardButton.visible = false;
-		// ReloadButton.visible = false;
-		// StopButton.visible = false;
-		// HomeButton.visible = false;
+		// BackButton.Visible = false;
+		// ForwardButton.Visible = false;
+		// ReloadButton.Visible = false;
+		// StopButton.Visible = false;
+		// HomeButton.Visible = false;
 
-		// BackButton.enabled = false;
-		// ForwardButton.enabled = false;
-		// ReloadButton.enabled = false;
-		// StopButton.enabled = false;
-		// HomeButton.enabled = false;
-		topBar.height = 22;
+		// BackButton.Enabled = false;
+		// ForwardButton.Enabled = false;
+		// ReloadButton.Enabled = false;
+		// StopButton.Enabled = false;
+		// HomeButton.Enabled = false;
+		topBar.Height = 22;
 
-		gameList.enabled = true;
-		gameList.visible = true;
+		gameList.Enabled = true;
+		gameList.Visible = true;
 
-		toolsList.enabled = false;
-		toolsList.visible = false;
+		toolsList.Enabled = false;
+		toolsList.Visible = false;
 
 		currentlistView = "game";
 
 		//find and select the previously selected game
-		GameItemControl? gameItemControl = gameList.Children
+		GameItemControl? gameItemControl = gameList.GetChildren()
 			.OfType<GameItemControl>()
 			.FirstOrDefault(x => x.game != null && x.game.AppID == selectedGameID);
 		if (gameItemControl != null)
@@ -168,18 +179,18 @@ public class MainWindow : SteamWindow
 	void OnToolsTabSelected()
 	{
 		inBrowserWindow = false;
-		// browserControl.visible = false;
-		// browserControl.enabled = false;
+		// browserControl.Visible = false;
+		// browserControl.Enabled = false;
 
-		topBar.height = 22;
+		topBar.Height = 22;
 
-		gameList.enabled = false;
-		gameList.visible = false;
+		gameList.Enabled = false;
+		gameList.Visible = false;
 
-		toolsList.enabled = true;
-		toolsList.visible = true;
+		toolsList.Enabled = true;
+		toolsList.Visible = true;
 
-		GameItemControl? gameItemControl = toolsList.Children
+		GameItemControl? gameItemControl = toolsList.GetChildren()
 		.OfType<GameItemControl>()
 		.FirstOrDefault(x => x.game != null && x.game.AppID == selectedToolID);
 		if (gameItemControl != null)
@@ -233,32 +244,32 @@ public class MainWindow : SteamWindow
 
 			if (CurrentlySelectedGame == null)
 			{
-				GameActionButton.enabled = false;
-				PropertiesButton.enabled = false;
+				GameActionButton.Enabled = false;
+				PropertiesButton.Enabled = false;
 			}
 			else
 			{
-				GameActionButton.enabled = true;
-				PropertiesButton.enabled = true;
+				GameActionButton.Enabled = true;
+				PropertiesButton.Enabled = true;
 				
 				if (CurrentlySelectedGame.Status == GameStatus.Installed)
 				{
-					GameActionButton.text = Localization.GetString("Steam_Launch");
+					GameActionButton.Text = Localization.GetString("Steam_Launch");
 				}
 				else if (CurrentlySelectedGame.Status == GameStatus.NotInstalled)
 				{
 					if (CurrentlySelectedGame.HasPartialDownload)
 					{
-						GameActionButton.text = "Resume";
+						GameActionButton.Text = "Resume";
 					}
 					else
 					{
-						GameActionButton.text = Localization.GetString("Steam_Install");
+						GameActionButton.Text = Localization.GetString("Steam_Install");
 					}
 				}
 				else if (CurrentlySelectedGame.Status == GameStatus.Queued || CurrentlySelectedGame.Status == GameStatus.Downloading || CurrentlySelectedGame.DownloadStatus != DownloadStatus.None)
 				{
-					GameActionButton.text = "Pause";
+					GameActionButton.Text = "Pause";
 				}
 			}
 		}
@@ -266,8 +277,8 @@ public class MainWindow : SteamWindow
 
 		if (inBrowserWindow)
 		{
-			// BackButton.enabled = browser.CanGoBack();
-			// ForwardButton.enabled = browser.CanGoForward();
+			// BackButton.Enabled = browser.CanGoBack();
+			// ForwardButton.Enabled = browser.CanGoForward();
 		}
 	}
 
@@ -283,24 +294,24 @@ public class MainWindow : SteamWindow
 
 	public void GameListDraw()
 	{
-		panel.DrawText(Localization.GetString("Steam_GamesColumn"), 53, 73, Color.FromArgb(216, 222, 211), fontSize: 7);
-		panel.DrawText(Localization.GetString("Steam_StatusColumn"), (GetInternalWidth() / 2) - 24, 73, Color.FromArgb(216, 222, 211), fontSize: 7);
-		panel.DrawText(Localization.GetString("Steam_DeveloperColumn"), GetInternalWidth() - 250, 73, Color.FromArgb(216, 222, 211), fontSize: 7);
+		panel.DrawText(Fonts.Small, Localization.GetString("Steam_GamesColumn"), GetInternalX() + 53, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
+		panel.DrawText(Fonts.Small, Localization.GetString("Steam_StatusColumn"), GetInternalX() + (GetInternalWidth() / 2) - 24, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
+		panel.DrawText(Fonts.Small, Localization.GetString("Steam_DeveloperColumn"), GetInternalX() + GetInternalWidth() - 250, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
 	}
 
-	GameCategoryToggleControl CreateGameCategory(string categoryName, int index, ListViewControl list)
+	GameCategoryToggleControl CreateGameCategory(string categoryName, int index, ListView list)
 	{
-		GameCategoryToggleControl gameCategoryToggleControl = new GameCategoryToggleControl(list);
+		GameCategoryToggleControl gameCategoryToggleControl = new GameCategoryToggleControl();
 		gameCategoryToggleControl.ID = $"category_{index}_{list.ID}";
 		gameCategoryToggleControl.categoryIndex = index;
 		gameCategoryToggleControl.gameList = gameList;
-		gameCategoryToggleControl.text = categoryName;
+		gameCategoryToggleControl.Text = categoryName;
 
 		list.AddChild(gameCategoryToggleControl);
 		return gameCategoryToggleControl;
 	}
 
-	void LoadGameList(ListViewControl list, string filter)
+	void LoadGameList(ListView list, string filter)
 	{
 		list.Clear(false);
 
@@ -329,30 +340,30 @@ public class MainWindow : SteamWindow
 
 
 		//if a catagory has no games, hide it
-		foreach (var child in list.Children)
+		foreach (var child in list.GetChildren())
 		{
 			if (child is GameCategoryToggleControl gameCategoryToggleControl)
 			{
-				gameCategoryToggleControl.visible = gameCategoryToggleControl.Children.Count > 0;
+				gameCategoryToggleControl.Visible = gameCategoryToggleControl.GetChildren().Count > 0;
 			}
 		}
 	}
 
 	void CreateControls()
 	{
-		GameActionButton.OnClick = (GameActionButton) => OnGameAction();
-		GameActionButton.text = Localization.GetString("Steam_Launch");
+		GameActionButton.OnClick = () => OnGameAction();
+		GameActionButton.Text = Localization.GetString("Steam_Launch");
 
-		PropertiesButton.OnClick = (PropertiesButton) => OnGameProperties();
-		PropertiesButton.text = Localization.GetString("Steam_Properties");
+		PropertiesButton.OnClick = () => OnGameProperties();
+		PropertiesButton.Text = Localization.GetString("Steam_Properties");
 	}
 
 	void CreateGameItemControl(Game game, GameCategoryToggleControl parentCategory)
 	{
-		GameItemControl gameItemControl = new GameItemControl(parentCategory);
+		GameItemControl gameItemControl = new GameItemControl();
 		gameItemControl.SetGame(game);
 		parentCategory.AddChild(gameItemControl);
-		gameItemControl.OnClick = (gameitemcontrol) =>
+		gameItemControl.OnClick = () =>
 		{
 			if (inBrowserWindow) return;
 
@@ -371,15 +382,15 @@ public class MainWindow : SteamWindow
 			else if (currentlistView == "tool")
 				selectedToolID = game.AppID;
 		};
-		gameItemControl.OnDoubleClick = (gameItemControl) => OnGameAction(game.AppID);
-		gameItemControl.OnRightClick = (control) =>
+		gameItemControl.OnDoubleClick = () => OnGameAction(game.AppID);
+		gameItemControl.OnRightClick = () =>
 		{
 			if (inBrowserWindow) return;
 
 			//check if mouse cursor is withen bounds of the list
-			//if (panel.MouseY < gameList.y || panel.MouseY > gameList.y + gameList.height) return;
+			//if (panel.MouseY < gameList.y || panel.MouseY > gameList.y + gameList.Height) return;
 
-			gameItemControl.OnClick(control);
+			gameItemControl.OnClick?.Invoke();
 			panel.SetFocus(gameItemControl);
 
 			PopupMenuWindow popupMenuWindow = new PopupMenuWindow(Steam.Instance, $"GameAction_{game.AppID}");
@@ -421,14 +432,14 @@ public class MainWindow : SteamWindow
 					gameItemControl = gameItem;
 					return;
 				}
-				walk(child.Children);
+				walk(child.GetChildren());
 			}
 		}
 
-		ListViewControl currentList = gameList;
+		ListView currentList = gameList;
 		if (game.Type.Equals("tool", StringComparison.OrdinalIgnoreCase)) currentList = toolsList;
 
-		walk(currentList.Children);
+		walk(currentList.GetChildren());
 
 		bool newItem = gameItemControl == null;
 		
@@ -447,7 +458,7 @@ public class MainWindow : SteamWindow
 		GameCategoryToggleControl? newCategory = null;
 		if (currentCategoryIndex != -1)
 		{
-			newCategory = currentList.Children.OfType<GameCategoryToggleControl>().FirstOrDefault(c => c.categoryIndex == currentCategoryIndex);
+			newCategory = currentList.GetChildren().OfType<GameCategoryToggleControl>().FirstOrDefault(c => c.categoryIndex == currentCategoryIndex);
 		}
 		
 		if (newCategory == null)
@@ -463,8 +474,8 @@ public class MainWindow : SteamWindow
 				oldCategory.RemoveChild(gameItemControl);
 				newCategory.AddChild(gameItemControl);
 				newCategory.OrderChildren(c => (c is GameItemControl gameItem) ? string.Compare(gameItem.game.Name, game.Name) : 0);
-				oldCategory.visible = oldCategory.Children.Count > 0;
-				newCategory.visible = true;
+				oldCategory.Visible = oldCategory.GetChildren().Count > 0;
+				newCategory.Visible = true;
 			}
 		}
 		else if (gameItemControl == null)

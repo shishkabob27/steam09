@@ -1,35 +1,24 @@
 using System;
-using System.Collections.Concurrent;
 using System.Threading.Tasks;
 using KGUI;
 using SteamKit2.Authentication;
 
+// SteamKit calls these from its auth flow (a background thread); KGUI's AddWindow is thread-safe.
 public class SteamGuardAuthenticator : IAuthenticator
 {
 	private TaskCompletionSource<string>? currentCodeTask;
-	private SteamGuardWindow? currentWindow;
-
-	private static readonly ConcurrentQueue<Action> windowCreationQueue = new();
 
 	/// <inheritdoc />
 	public Task<string> GetDeviceCodeAsync(bool previousCodeWasIncorrect)
 	{
 		Console.WriteLine("Received device code request...");
-		currentCodeTask = new TaskCompletionSource<string>();
-
-		windowCreationQueue.Enqueue(() =>
-		{
-			currentWindow = new SteamGuardWindow(Steam.Instance, "steam_guard_window");
-			WindowManager.Instance.GetWindowEnvironment("desktop")?.AddWindow(currentWindow);
-			currentWindow.SetAuthenticator(this);
-			currentWindow.SetDeviceCodeMode();
-		});
-
 		if (previousCodeWasIncorrect)
 		{
 			Console.Error.WriteLine("The previous 2-factor auth code you have provided is incorrect.");
 		}
 
+		currentCodeTask = new TaskCompletionSource<string>();
+		ShowWindow("Please enter the code from your authenticator");
 		return currentCodeTask.Task;
 	}
 
@@ -37,21 +26,13 @@ public class SteamGuardAuthenticator : IAuthenticator
 	public Task<string> GetEmailCodeAsync(string email, bool previousCodeWasIncorrect)
 	{
 		Console.WriteLine("Received email code request...");
-		currentCodeTask = new TaskCompletionSource<string>();
-
-		windowCreationQueue.Enqueue(() =>
-		{
-			currentWindow = new SteamGuardWindow(Steam.Instance, "steam_guard_window");
-			WindowManager.Instance.GetWindowEnvironment("desktop")?.AddWindow(currentWindow);
-			currentWindow.SetAuthenticator(this);
-			currentWindow.SetEmailMode(email);
-		});
-
 		if (previousCodeWasIncorrect)
 		{
 			Console.Error.WriteLine("The previous 2-factor auth code you have provided is incorrect.");
 		}
 
+		currentCodeTask = new TaskCompletionSource<string>();
+		ShowWindow($"Please enter the code sent to {email}");
 		return currentCodeTask.Task;
 	}
 
@@ -59,15 +40,7 @@ public class SteamGuardAuthenticator : IAuthenticator
 	public Task<bool> AcceptDeviceConfirmationAsync()
 	{
 		Console.WriteLine("Received device confirmation request...");
-
-		windowCreationQueue.Enqueue(() =>
-		{
-			currentWindow = new SteamGuardWindow(Steam.Instance, "steam_guard_window");
-			WindowManager.Instance.GetWindowEnvironment("desktop")?.AddWindow(currentWindow);
-			currentWindow.SetAuthenticator(this);
-			currentWindow.SetConfirmationMode();
-		});
-
+		ShowWindow("Please approve this login on your Steam Mobile App...", isConfirmationMode: true);
 		return Task.FromResult(true);
 	}
 
@@ -75,26 +48,20 @@ public class SteamGuardAuthenticator : IAuthenticator
 	{
 		currentCodeTask?.SetResult(code);
 		currentCodeTask = null;
-		currentWindow = null;
 	}
 
 	public void OnCodeCancelled()
 	{
 		currentCodeTask?.SetException(new OperationCanceledException("Steam Guard authentication was cancelled"));
 		currentCodeTask = null;
-		currentWindow = null;
 	}
 
 	public void OnConfirmationCancelled()
 	{
-		currentWindow = null;
 	}
 
-	public static void ProcessWindowCreationQueue()
+	void ShowWindow(string prompt, bool isConfirmationMode = false)
 	{
-		while (windowCreationQueue.TryDequeue(out Action? windowCreation))
-		{
-			windowCreation?.Invoke();
-		}
+		WindowManager.Instance.GetWindowEnvironment("desktop")?.AddWindow(new SteamGuardWindow(Steam.Instance, "steam_guard_window", this, prompt, isConfirmationMode));
 	}
 }

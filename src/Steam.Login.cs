@@ -4,6 +4,9 @@ using SteamKit2;
 
 public partial class Steam
 {
+	//false when the user logged in with "Remember password" unchecked
+	public bool RememberLogin = true;
+
 	List<User> GetPreviousLoginUsers()
 	{
 		List<User> users = new List<User>();
@@ -39,12 +42,20 @@ public partial class Steam
 	void RemoveLoginUser(User user)
 	{
 		List<User> users = GetPreviousLoginUsers();
-		users.Remove(user);
+		users.RemoveAll(u => u.AccountName == user.AccountName);
 		File.WriteAllText(Utils.GetAbsolutePath("config/loginusers.json"), JsonConvert.SerializeObject(users, Formatting.Indented));
 	}
 
 	public void ModifyLoginUser(User user)
 	{
+		Directory.CreateDirectory(Utils.GetAbsolutePath($"userdata/{user.SteamID}/config"));
+
+		//"Remember password" unchecked: keep the session in memory only, never on disk
+		if (!RememberLogin)
+		{
+			return;
+		}
+
 		//read file
 		string usersJson = File.ReadAllText(Utils.GetAbsolutePath("config/loginusers.json"));
 		dynamic users = JsonConvert.DeserializeObject(usersJson);
@@ -71,9 +82,6 @@ public partial class Steam
 
 		//write file
 		File.WriteAllText(Utils.GetAbsolutePath("config/loginusers.json"), JsonConvert.SerializeObject(users, Formatting.Indented));
-
-		Directory.CreateDirectory(Utils.GetAbsolutePath($"userdata/{user.SteamID}"));
-		Directory.CreateDirectory(Utils.GetAbsolutePath($"userdata/{user.SteamID}/config"));
 	}
 
 	bool AttemptCachedLogin()
@@ -95,6 +103,12 @@ public partial class Steam
 
 	public void OnConnected(SteamClient.ConnectedCallback callback)
 	{
+		//the saved login failed earlier; the login window handles this connection
+		if (CurrentUser == null || string.IsNullOrEmpty(CurrentUser.RefreshToken))
+		{
+			return;
+		}
+
 		Console.WriteLine("Connected to Steam, logging in");
 		steamUser.LogOn(new SteamUser.LogOnDetails
 		{
@@ -112,9 +126,17 @@ public partial class Steam
 	{
 		if (callback.Result != EResult.OK)
 		{
-			//TODO: handle gracefully
 			Console.WriteLine("Failed to log on to Steam: " + callback.Result);
-			Environment.Exit(0);
+
+			//drop a token Steam rejected, so the next start does not retry it, and ask for credentials again
+			bool tokenRejected = callback.Result is EResult.InvalidPassword or EResult.AccessDenied or EResult.Expired or EResult.Revoked or EResult.InvalidSignature;
+			if (CurrentUser != null && tokenRejected)
+			{
+				RemoveLoginUser(CurrentUser);
+			}
+			CurrentUser = null;
+			loginWindowState = 1;
+			return;
 		}
 
 		Console.WriteLine("Logged on to Steam! SteamID64: " + steamUser.SteamID.ConvertToUInt64());

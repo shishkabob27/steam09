@@ -1,26 +1,27 @@
 using System.Drawing;
 using KGUI;
 using KGUI.Controls;
+using Steam09.UI;
 
 public class GameCategoryToggleControl : TreeViewItem
 {
-	public ListViewControl gameList;
+	public ListView gameList = null!;
 
 	public int categoryIndex;
 
-	private static readonly string CATEGORY_ICON_TEXTURE = Assets.GetAssetPath("graphics/category_icon.png");
+	private static readonly string CATEGORY_ICON_TEXTURE = Assets.GetAssetPath("resource/graphics/category_icon.png");
 
 	protected override int GetInitialHeight() => 30;
 
-	public GameCategoryToggleControl(UIControl parent) : base(parent)
+	public GameCategoryToggleControl()
 	{
 		SetIsCategory(true);
-		this.height = 30;
+		this.Height = 30;
 	}
 
 	public override void Draw()
 	{
-		if (mouseOver)
+		if (MouseOver)
 		{
 			if (_expanded) DrawTextureSheet(CATEGORY_ICON_TEXTURE, 12, 15, 1, 0, 14, 9);
 			else DrawTextureSheet(CATEGORY_ICON_TEXTURE, 12, 15, 1, 1, 14, 9);
@@ -31,16 +32,16 @@ public class GameCategoryToggleControl : TreeViewItem
 			else DrawTextureSheet(CATEGORY_ICON_TEXTURE, 12, 15, 0, 1, 14, 9);
 		}
 
-		DrawText(text, 28, GetInitialHeight() - 15, Color.FromArgb(196, 181, 80), fontSize: 7);
+		DrawText(Fonts.Small, Text, 28, GetInitialHeight() - 15, Color.FromArgb(196, 181, 80));
 
-		DrawBox(29, GetInitialHeight() - 2, width - 58, 1, Color.FromArgb(121, 126, 121));
+		DrawBox(29, GetInitialHeight() - 2, Width - 58, 1, Color.FromArgb(121, 126, 121));
 	}
 
 	public List<GameItemControl> GetGamesBelongingToCategory()
 	{
 		List<GameItemControl> gamesBelongingToCategory = new List<GameItemControl>();
 
-		foreach (var gameControl in gameList.Children.Where(x => x is GameItemControl))
+		foreach (var gameControl in gameList.GetChildren().Where(x => x is GameItemControl))
 		{
 			if (gameControl is GameItemControl gameItemControl)
 			{
@@ -62,7 +63,7 @@ public class GameCategoryToggleControl : TreeViewItem
 		return gamesBelongingToCategory;
 	}
 
-	public override void TestClickExpandButton(UIControl control)
+	public override void TestClickExpandButton()
 	{
 		_expanded = !_expanded;
 	}

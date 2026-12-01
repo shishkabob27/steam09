@@ -6,13 +6,13 @@ public class PopupMenuWindow : SteamWindow
 {
 	public override bool isPopupWindow { get { return true; } }
 
-	ListViewControl list;
+	ListView list = null!;
 
 	public PopupMenuWindow(Steam steam, string uuid) : base(steam, uuid) {}
 
 	public override void PostInitialize()
 	{
-		list = panel.GetControlByID<ListViewControl>("list");
+		list = panel.GetControlByID<ListView>("list")!;
 		//move window to mouse position
 		float mX, mY = 0;
 		unsafe
@@ -25,13 +25,13 @@ public class PopupMenuWindow : SteamWindow
 
 	public void AddItem(string text, Action<PopupButtonControl>? onClick)
 	{
-		PopupButtonControl button = new(list);
-		button.text = text;
+		PopupButtonControl button = new();
+		button.Text = text;
 		list.AddChild(button);
 
 		if (onClick != null)
 		{
-			button.OnClick += (b) =>
+			button.OnClick += () =>
 			{
 				onClick(button);
 				windowEnvironment.RemoveWindow(this);
@@ -43,9 +43,9 @@ public class PopupMenuWindow : SteamWindow
 
 	public void AddSeparator()
 	{
-		DividerControl divider = new DividerControl(list);
+		Divider divider = new Divider();
 		divider.paddingX = 5;
-		divider.height = 3;
+		divider.Height = 3;
 		list.AddChild(divider);
 
 		AdjustSize();
@@ -54,12 +54,13 @@ public class PopupMenuWindow : SteamWindow
 	void AdjustSize()
 	{
 		int maxWidth = 0;
-		foreach (var child in list.Children)
+		foreach (var child in list.GetChildren())
 		{
-			int childWidth = child.MeasureTextWidth(child.text) + PopupButtonControl.TextPaddingX * 2;
+			int childWidth = child.MeasureTextWidth(Fonts.Default, child.Text) + PopupButtonControl.TextPaddingX * 2;
 			if (childWidth > maxWidth) maxWidth = childWidth;
 		}
-		backendWindow.SetWindowSize(maxWidth + (WindowBorderSize * 2), list.CalculateContentHeight() + (WindowBorderSize * 2));
+		var insets = Chrome.PopupContent;
+		backendWindow.SetWindowSize(maxWidth + insets.Left + insets.Right, list.CalculateContentHeight() + insets.Top + insets.Bottom);
 	}
 
 	public override void Update(float deltaTime)
