@@ -166,7 +166,7 @@ public partial class Steam
 	public void OnSelectedLaunchConfigChanged(Game game, LaunchConfig launchConfig)
 	{
 		game.LaunchAppTaskStatus = LaunchAppTaskStatus.RunningInstallScript;
-		RunInstallScripts(game);
+		_ = RunInstallScripts(game);
 	}
 
 	public async Task RunInstallScripts(Game game)
@@ -174,7 +174,7 @@ public partial class Steam
 		//always move on to the launch, even if a step below throws
 		try
 		{
-			RunInstallProcesses(game);
+			await RunInstallProcesses(game);
 		}
 		catch (Exception e)
 		{
@@ -186,7 +186,7 @@ public partial class Steam
 		}
 	}
 
-	void RunInstallProcesses(Game game)
+	async Task RunInstallProcesses(Game game)
 	{
 		if (Environment.OSVersion.Platform != PlatformID.Win32NT)
 			return;
@@ -243,7 +243,7 @@ public partial class Steam
 
 				Console.WriteLine($"{ProcessName}: Running process: {processPath} with arguments: {arguments}");
 
-				int installSuccess = RunInstallProcess(processPath, arguments);
+				int installSuccess = await Task.Run(() => RunInstallProcess(processPath, arguments));
 
 				//mark as done (1) so it does not run again; same key and value name GetRunKeyRegistryValue reads
 				if (!string.IsNullOrEmpty(preReqRun))

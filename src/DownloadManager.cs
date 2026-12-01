@@ -98,7 +98,8 @@ public class DownloadManager
 
 				try
 				{
-					await ContentDownloader.DownloadAppAsync(appID, new List<(uint, ulong)> { }, "public", Util.GetSteamOS(), Util.GetSteamArch(), "english", false, false, game, _downloadCts.Token);
+					CancellationToken token = _downloadCts.Token;
+					await Task.Run(() => ContentDownloader.DownloadAppAsync(appID, new List<(uint, ulong)> { }, "public", Util.GetSteamOS(), Util.GetSteamArch(), "english", false, false, game, token));
 					game.Status = GameStatus.Installed;
 					game.InstallProgress = 100;
 					game.DownloadStatus = DownloadStatus.None;

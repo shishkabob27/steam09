@@ -29,9 +29,12 @@ public partial class Steam
 
 	public User CurrentUser;
 
+	readonly MainThreadContext mainThreadContext = new();
+
 	public void Initialize()
 	{
 		Instance = this;
+		SynchronizationContext.SetSynchronizationContext(mainThreadContext);
 
 		CheckIfAlreadyRunning();
 
@@ -195,6 +198,9 @@ public partial class Steam
 
 		manager?.RunWaitCallbacks(TimeSpan.FromSeconds(0));
 
+		//finish awaits from callbacks, downloads and UI handlers on this thread
+		mainThreadContext.RunPending();
+
 		WatchGameProcesses(deltaTime);
 
 		if (loginWindowState == 1)
@@ -214,7 +220,6 @@ public partial class Steam
 		}
 
 		WindowManager.Instance.Update(deltaTime);
-		WindowManager.Instance.WaitForNextFrame();
 
 		//if no windows exists and the user is not logged in, quit
 		if (WindowManager.Instance.GetWindowEnvironment("desktop")?.GetWindows()?.Count == 0 && CurrentUser == null)
