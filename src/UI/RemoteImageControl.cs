@@ -129,7 +129,9 @@ namespace Steam09.UI
 
                 var imageBytes = await response.Content.ReadAsByteArrayAsync();
                 Directory.CreateDirectory(Utils.GetAbsolutePath(cacheFolder));
-                await File.WriteAllBytesAsync(cachePath, imageBytes);
+                string tempPath = cachePath + ".tmp";
+                await File.WriteAllBytesAsync(tempPath, imageBytes);
+                File.Move(tempPath, cachePath, overwrite: true);
                 return true;
             }
             finally
