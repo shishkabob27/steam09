@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using KGUI;
 using Newtonsoft.Json;
 using SteamKit2;
@@ -7,43 +9,56 @@ public partial class Steam
 	//false when the user logged in with "Remember password" unchecked
 	public bool RememberLogin = true;
 
+	const string ProtectedTokenPrefix = "dpapi:";
+
+	static string ProtectToken(string token)
+	{
+		if (!OperatingSystem.IsWindows() || string.IsNullOrEmpty(token)) return token;
+		byte[] encrypted = ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser);
+		return ProtectedTokenPrefix + Convert.ToBase64String(encrypted);
+	}
+
+	static string UnprotectToken(string stored)
+	{
+		if (!OperatingSystem.IsWindows() || string.IsNullOrEmpty(stored) || !stored.StartsWith(ProtectedTokenPrefix)) return stored;
+		try
+		{
+			byte[] encrypted = Convert.FromBase64String(stored.Substring(ProtectedTokenPrefix.Length));
+			return Encoding.UTF8.GetString(ProtectedData.Unprotect(encrypted, null, DataProtectionScope.CurrentUser));
+		}
+		catch (CryptographicException)
+		{
+			return "";
+		}
+	}
+
 	List<User> GetPreviousLoginUsers()
 	{
-		List<User> users = new List<User>();
-
-		//check if config/loginusers.vdf exists
-		if (File.Exists(Utils.GetAbsolutePath("config/loginusers.json")))
+		string path = Utils.GetAbsolutePath("config/loginusers.json");
+		if (!File.Exists(path))
 		{
-			users = JsonConvert.DeserializeObject<List<User>>(File.ReadAllText(Utils.GetAbsolutePath("config/loginusers.json"))) ?? new List<User>();
-		}
-		else
-		{
-			File.WriteAllText(Utils.GetAbsolutePath("config/loginusers.json"), "[]");
+			return new List<User>();
 		}
 
+		List<User> users = JsonConvert.DeserializeObject<List<User>>(File.ReadAllText(path)) ?? new List<User>();
+		foreach (User user in users)
+		{
+			user.RefreshToken = UnprotectToken(user.RefreshToken);
+		}
 		return users;
 	}
 
-	void AddLoginUser(User user)
+	static void SaveLoginUsers(List<User> users)
 	{
-		List<User> users = GetPreviousLoginUsers();
-
-		//check if user already exists
-		if (users.Find(u => u.SteamID == user.SteamID) != null)
-		{
-			Console.WriteLine("User already exists");
-			return;
-		}
-
-		users.Add(user);
-		File.WriteAllText(Utils.GetAbsolutePath("config/loginusers.json"), JsonConvert.SerializeObject(users, Formatting.Indented));
+		var stored = users.Select(u => new User(u.SteamID, u.AccountName, u.PersonaName, ProtectToken(u.RefreshToken), u.AvatarSHA));
+		File.WriteAllText(Utils.GetAbsolutePath("config/loginusers.json"), JsonConvert.SerializeObject(stored, Formatting.Indented));
 	}
 
 	void RemoveLoginUser(User user)
 	{
 		List<User> users = GetPreviousLoginUsers();
 		users.RemoveAll(u => u.AccountName == user.AccountName);
-		File.WriteAllText(Utils.GetAbsolutePath("config/loginusers.json"), JsonConvert.SerializeObject(users, Formatting.Indented));
+		SaveLoginUsers(users);
 	}
 
 	public void ModifyLoginUser(User user)
@@ -56,32 +71,20 @@ public partial class Steam
 			return;
 		}
 
-		//read file
-		string usersJson = File.ReadAllText(Utils.GetAbsolutePath("config/loginusers.json"));
-		dynamic users = JsonConvert.DeserializeObject(usersJson);
-
-		//find user
-		bool found = false;
-		foreach (dynamic u in users)
+		List<User> users = GetPreviousLoginUsers();
+		User? existing = users.Find(u => u.SteamID == user.SteamID);
+		if (existing == null)
 		{
-			if (u.SteamID == user.SteamID)
-			{
-				u.PersonaName = user.PersonaName;
-				u.RefreshToken = user.RefreshToken;
-				u.AvatarSHA = user.AvatarSHA;
-				found = true;
-				break;
-			}
+			users.Add(user);
+		}
+		else
+		{
+			existing.PersonaName = user.PersonaName;
+			existing.RefreshToken = user.RefreshToken;
+			existing.AvatarSHA = user.AvatarSHA;
 		}
 
-		if (!found)
-		{
-			AddLoginUser(user);
-			return;
-		}
-
-		//write file
-		File.WriteAllText(Utils.GetAbsolutePath("config/loginusers.json"), JsonConvert.SerializeObject(users, Formatting.Indented));
+		SaveLoginUsers(users);
 	}
 
 	bool AttemptCachedLogin()
@@ -93,6 +96,10 @@ public partial class Steam
 		}
 
 		User user = users[0];
+		if (string.IsNullOrEmpty(user.RefreshToken))
+		{
+			return false;
+		}
 		CurrentUser = user;
 
 		manager.Subscribe<SteamClient.ConnectedCallback>(OnConnected);
