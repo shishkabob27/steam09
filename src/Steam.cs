@@ -214,6 +214,7 @@ public partial class Steam
 		}
 
 		WindowManager.Instance.Update(deltaTime);
+		WindowManager.Instance.WaitForNextFrame();
 
 		//if no windows exists and the user is not logged in, quit
 		if (WindowManager.Instance.GetWindowEnvironment("desktop")?.GetWindows()?.Count == 0 && CurrentUser == null)
