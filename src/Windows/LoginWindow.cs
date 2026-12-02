@@ -94,15 +94,16 @@ public class LoginWindow : SteamWindow
 			{
 				Console.WriteLine("Connected to Steam, starting authentication...");
 
+				var authenticator = new SteamGuardAuthenticator();
 				_authSession = await Steam.Instance.steamClient.Authentication.BeginAuthSessionViaCredentialsAsync(new AuthSessionDetails()
 				{
 					Username = UsernameEdit.Text,
 					Password = PasswordEdit.Text,
-					Authenticator = new SteamGuardAuthenticator(),
+					Authenticator = authenticator,
 					IsPersistentSession = RememberPasswordCheckbox.selected,
 				});
 
-				var pollResponse = await _authSession.PollingWaitForResultAsync();
+				var pollResponse = await _authSession.PollingWaitForResultAsync(authenticator.CancelToken);
 
 				windowEnvironment.RemoveWindow<SteamGuardWindow>("steam_guard_window");
 

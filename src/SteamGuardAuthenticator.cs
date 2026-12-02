@@ -8,6 +8,10 @@ public class SteamGuardAuthenticator : IAuthenticator
 {
 	private TaskCompletionSource<string>? currentCodeTask;
 
+	readonly CancellationTokenSource cancelled = new();
+
+	public CancellationToken CancelToken => cancelled.Token;
+
 	/// <inheritdoc />
 	public Task<string> GetDeviceCodeAsync(bool previousCodeWasIncorrect)
 	{
@@ -58,6 +62,7 @@ public class SteamGuardAuthenticator : IAuthenticator
 
 	public void OnConfirmationCancelled()
 	{
+		cancelled.Cancel();
 	}
 
 	void ShowWindow(string prompt, bool isConfirmationMode = false)
