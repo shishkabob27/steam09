@@ -72,7 +72,7 @@ public class InstallGameWindow : SteamWindow
 
 	static int GetDiskSpaceAvailable() //In MB
 	{
-		DriveInfo drive = new DriveInfo(Environment.CurrentDirectory.Substring(0, 3));
+		DriveInfo drive = new DriveInfo(Path.GetPathRoot(Utils.GetAbsolutePath("steamapps"))!);
 		return (int)(drive.TotalFreeSpace / 1024 / 1024);
 	}
 }

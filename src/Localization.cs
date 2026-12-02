@@ -6,7 +6,7 @@ public static class Localization
 
 	public static void Initialize(string language)
 	{
-		string path = $"resource/locales/{language}.json";
+		string path = KGUI.Assets.GetAssetPath($"resource/locales/{language}.json");
 		if (File.Exists(path))
 		{
 			string json = File.ReadAllText(path);
