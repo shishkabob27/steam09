@@ -651,6 +651,7 @@ namespace DepotDownloader
 			public string stagingDir;
 			public DepotManifest manifest;
 			public DepotManifest previousManifest;
+			public Dictionary<string, DepotManifest.FileData> previousFilesByName;
 			public List<DepotManifest.FileData> filteredFiles;
 			public HashSet<string> allFileNames;
 			public bool skipProgress;
@@ -1029,6 +1030,7 @@ namespace DepotDownloader
 				stagingDir = stagingDir,
 				manifest = newManifest,
 				previousManifest = oldManifest,
+				previousFilesByName = oldManifest?.Files?.DistinctBy(f => f.FileName).ToDictionary(f => f.FileName),
 				filteredFiles = filesAfterExclusions,
 				allFileNames = allFileNames,
 				skipProgress = skipProgress
@@ -1114,12 +1116,8 @@ namespace DepotDownloader
 			var depot = depotFilesData.depotDownloadInfo;
 			var stagingDir = depotFilesData.stagingDir;
 			var depotDownloadCounter = depotFilesData.depotCounter;
-			var oldProtoManifest = depotFilesData.previousManifest;
 			DepotManifest.FileData oldManifestFile = null;
-			if (oldProtoManifest != null)
-			{
-				oldManifestFile = oldProtoManifest.Files.SingleOrDefault(f => f.FileName == file.FileName);
-			}
+			depotFilesData.previousFilesByName?.TryGetValue(file.FileName, out oldManifestFile);
 
 			var fileFinalPath = Path.Combine(depot.InstallDir, file.FileName);
 			var fileStagingPath = Path.Combine(stagingDir, file.FileName);
