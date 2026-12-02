@@ -19,11 +19,32 @@ public partial class Steam
 
 	async void OnFriendsList(SteamFriends.FriendsListCallback callback)
 	{
+		if (!callback.Incremental)
+		{
+			var listed = callback.FriendList.Select(f => f.SteamID.ConvertToUInt64()).ToHashSet();
+			Friends.RemoveAll(f => !listed.Contains(f.SteamID));
+		}
+
 		foreach (var friend in callback.FriendList)
 		{
+			ulong steamID = friend.SteamID.ConvertToUInt64();
+			Friend? existing = Friends.Find(f => f.SteamID == steamID);
+
+			if (friend.Relationship == EFriendRelationship.None)
+			{
+				if (existing != null) Friends.Remove(existing);
+				continue;
+			}
+
+			if (existing != null)
+			{
+				existing.Relationship = friend.Relationship;
+				continue;
+			}
+
 			Friends.Add(new Friend
 			{
-				SteamID = friend.SteamID.ConvertToUInt64(),
+				SteamID = steamID,
 				PersonaName = "",
 				PersonaState = EPersonaState.Offline,
 				Relationship = friend.Relationship,
@@ -31,13 +52,12 @@ public partial class Steam
 			});
 
 			steamFriends.RequestFriendInfo(friend.SteamID);
-		}
 
-		//get chat histories for all friends
-		foreach (var friend in Friends)
-		{
-			ChatHistories.Add(new ChatHistory(friend.SteamID));
-			steamFriends.RequestMessageHistory(friend.SteamID);
+			if (!ChatHistories.Exists(h => h.SteamID == steamID))
+			{
+				ChatHistories.Add(new ChatHistory(steamID));
+				steamFriends.RequestMessageHistory(friend.SteamID);
+			}
 		}
 	}
 
