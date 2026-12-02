@@ -346,7 +346,7 @@ public partial class Steam
 	}
 
 	//Will launch the game with the given launch config
-	public async void LaunchGameProcess(Game game, LaunchConfig launchConfig)
+	public void LaunchGameProcess(Game game, LaunchConfig launchConfig)
 	{
 		game.LaunchAppTaskStatus = LaunchAppTaskStatus.CreatingProcess;
 		SetupGameEnvironmentVariables(game.AppID);
@@ -370,6 +370,7 @@ public partial class Steam
 			{
 				runningGameProcesses.Add(new Tuple<Process, Game>(process, game));
 				game.LaunchAppTaskStatus = LaunchAppTaskStatus.Completed;
+				return;
 			}
 		}
 		catch (Exception e)
@@ -377,6 +378,8 @@ public partial class Steam
 			Console.WriteLine("Failed to start game: " + e.Message);
 			Console.WriteLine(e.StackTrace);
 		}
+
+		game.LaunchAppTaskStatus = LaunchAppTaskStatus.None;
 	}
 
 	void WatchGameProcesses(float deltaTime)
