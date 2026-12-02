@@ -319,21 +319,21 @@ public class MainWindow : SteamWindow
 
 		//create favorites category
 		GameCategoryToggleControl favoritesCategory = CreateGameCategory(Localization.GetString("Steam_GamesSection_Favorites"), 0, list);
-		foreach (var game in client.Games.Where(g => g.IsFavorite && gameFilter(g)).OrderBy(g => g.Name))
+		foreach (var game in client.Games.Where(g => g.IsFavorite && gameFilter(g)).OrderBy(g => g.SortName))
 		{
 			CreateGameItemControl(game, favoritesCategory);
 		}
 
 		// create categories first
 		GameCategoryToggleControl installedCategory = CreateGameCategory(Localization.GetString("Steam_GamesSection_Installed"), 1, list);
-		foreach (var game in client.Games.Where(g => (g.Status == GameStatus.Installed || g.Status == GameStatus.UpdatePending) && !g.IsFavorite && gameFilter(g)).OrderBy(g => g.Name))
+		foreach (var game in client.Games.Where(g => (g.Status == GameStatus.Installed || g.Status == GameStatus.UpdatePending) && !g.IsFavorite && gameFilter(g)).OrderBy(g => g.SortName))
 		{
 			CreateGameItemControl(game, installedCategory);
 		}
 
 		// create not installed category
 		GameCategoryToggleControl notInstalledCategory = CreateGameCategory(Localization.GetString("Steam_GamesSection_NotInstalled"), 2, list);
-		foreach (var game in client.Games.Where(g => (g.Status == GameStatus.NotInstalled || g.Status == GameStatus.Queued || g.Status == GameStatus.Downloading) && !g.IsFavorite && gameFilter(g)).OrderBy(g => g.Name))
+		foreach (var game in client.Games.Where(g => (g.Status == GameStatus.NotInstalled || g.Status == GameStatus.Queued || g.Status == GameStatus.Downloading) && !g.IsFavorite && gameFilter(g)).OrderBy(g => g.SortName))
 		{
 			CreateGameItemControl(game, notInstalledCategory);
 		}
@@ -473,7 +473,7 @@ public class MainWindow : SteamWindow
 			{
 				oldCategory.RemoveChild(gameItemControl);
 				newCategory.AddChild(gameItemControl);
-				newCategory.OrderChildren(c => (c is GameItemControl gameItem) ? string.Compare(gameItem.game.Name, game.Name) : 0);
+				newCategory.OrderChildren(c => (c is GameItemControl gameItem) ? string.Compare(gameItem.game.SortName, game.SortName) : 0);
 				oldCategory.Visible = oldCategory.GetChildren().Count > 0;
 				newCategory.Visible = true;
 			}

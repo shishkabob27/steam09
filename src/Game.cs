@@ -5,6 +5,18 @@ using SteamKit2;
 public class Game
 {
 	public string Name { get; set; }
+
+	public string SortName
+	{
+		get
+		{
+			string name = Name ?? string.Empty;
+			if (name.StartsWith("The ", StringComparison.OrdinalIgnoreCase))
+				return name[4..].TrimStart();
+			return name;
+		}
+	}
+
 	public uint AppID { get; set; }
 	public string Type { get; set; }
 	public GameStatus Status { get; set; } = GameStatus.NotInstalled;
