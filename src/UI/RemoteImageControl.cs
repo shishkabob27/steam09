@@ -6,11 +6,10 @@ namespace Steam09.UI
 {
 	public class RemoteImageControl : UIControl
     {
-        bool readyToDraw = false;
         bool pendingFirstDrawFetch;
         int fetchGeneration;
-        string? pendingTexturePath;
-        readonly object pendingTextureLock = new();
+        volatile string? readyTexturePath;
+        readonly object readyLock = new();
         static readonly HttpClient imageHttpClient = new();
         static readonly ConcurrentDictionary<string, Task<bool>> inProgressDownloads = new();
 
@@ -19,10 +18,7 @@ namespace Steam09.UI
         public int imageWidth = 0;
         public int imageHeight = 0;
 
-        public bool Ready { get { return readyToDraw; } }
-
         string imageUrl = "";
-        private string? imageTexturePath;
 
 		const string cacheFolder = "webcache";
 
@@ -41,11 +37,11 @@ namespace Steam09.UI
                 return;
 
             this.imageUrl = newUrl;
-            fetchGeneration++;
-
-            readyToDraw = false;
-            lock (pendingTextureLock)
-                pendingTexturePath = null;
+            lock (readyLock)
+            {
+                fetchGeneration++;
+                readyTexturePath = null;
+            }
 
             pendingFirstDrawFetch = !string.IsNullOrWhiteSpace(newUrl);
         }
@@ -67,21 +63,14 @@ namespace Steam09.UI
 
 
             string cachePath = Path.Combine(Utils.GetAbsolutePath(cacheFolder), cleanURL(imageUrl) + ".png");
-            imageTexturePath = cachePath;
 
             // load the cached image immediately if available and not still downloading
             if (File.Exists(cachePath) && !inProgressDownloads.ContainsKey(cachePath))
             {
-                if (string.IsNullOrWhiteSpace(imageTexturePath) || !File.Exists(imageTexturePath))
-                {
-                    Console.WriteLine("ImageControl: Error loading image: " + cachePath);
-                    return;
-                }
-                readyToDraw = true;
+                readyTexturePath = cachePath;
             }
             else
             {
-                readyToDraw = false;
                 int gen = fetchGeneration;
                 _ = QueueImageWhenReadyAsync(imageUrl, cachePath, gen);
             }
@@ -93,10 +82,10 @@ namespace Steam09.UI
             {
                 if (await EnsureCacheFileAsync(imageUrl, cachePath))
                 {
-                    lock (pendingTextureLock)
+                    lock (readyLock)
                     {
                         if (generation == fetchGeneration)
-                            pendingTexturePath = cachePath;
+                            readyTexturePath = cachePath;
                     }
                 }
             }
@@ -151,18 +140,14 @@ namespace Steam09.UI
                     AttemptFetchImage();
             }
 
-            lock (pendingTextureLock)
-            {
-                pendingTexturePath = null;
-            }
-
-            if (!string.IsNullOrWhiteSpace(imageTexturePath) && File.Exists(imageTexturePath))
+            string? texturePath = readyTexturePath;
+            if (texturePath != null)
             {
                 if (backgroundColor != Color.Transparent)
                 {
                     DrawBox(0, 0, Width, Height, backgroundColor);
                 }
-                DrawTextureRect(imageTexturePath, 0, 0, Width, Height);
+                DrawTextureRect(texturePath, 0, 0, Width, Height);
             }
         }
 
