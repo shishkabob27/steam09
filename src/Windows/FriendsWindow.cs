@@ -19,7 +19,7 @@ public class FriendsWindow : SteamWindow
 
 		//self
 		FriendItemControl selfFriendItemControl = new FriendItemControl();
-		selfFriendItemControl.SetSize(200, 48);
+		selfFriendItemControl.SetSize(200, 64);
 		selfFriendItemControl.SetSelf(client.CurrentUser);
 		selfFriendItemControl.Self = true;
 		selfFriendItemControl.DrawBackground = false;

@@ -85,15 +85,18 @@ public partial class Steam
 			friend.PersonaState = steamFriends.GetFriendPersonaState(callback.FriendID);
 			friend.LastOnline = callback.LastLogOn.ToLocalTime();
 
+			if (callback.AvatarHash != null && callback.AvatarHash.Any(b => b != 0))
+				friend.AvatarSHA = callback.AvatarHash;
+
+			FriendsWindow? friendsWindow = WindowManager.Instance.GetWindowEnvironment("desktop")?.GetWindows()?.OfType<FriendsWindow>().FirstOrDefault();
+			if (friendsWindow != null) friendsWindow.UpdateFriend(friend);
+
 			//request game info
 			if (friend.GamePlayed != 0)
 			{
 				SteamApps.PICSRequest pICSRequest = new SteamApps.PICSRequest(friend.GamePlayed);
 				steamApps.PICSGetProductInfo(pICSRequest, null, false);
 			}
-
-			// FriendsWindow friendsWindow = (FriendsWindow)Windows.Find(x => x is FriendsWindow);
-			// if (friendsWindow != null) friendsWindow.UpdateFriend(friend);
 
 			// //find chat window with friend
 			// ChatWindow chatWindow = (ChatWindow)Windows.Find(x => x is ChatWindow && ((ChatWindow)x).FriendSteamID == callback.FriendID.ConvertToUInt64());
