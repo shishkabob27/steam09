@@ -59,13 +59,10 @@ public partial class Steam
 				if (app.Value != null)
 				{
 					LibraryDataCache.PackageInfo[app.Value.ID] = app.Value;
-					if (app.Value.KeyValues["common"]["appids"] != null)
+					//a missing "appids" key is KeyValue.Invalid with no children
+					foreach (var appid in app.Value.KeyValues["appids"].Children)
 					{
-						KeyValue appidsToken = app.Value.KeyValues["appids"];
-						foreach (var appid in appidsToken.Children)
-						{
-							appids.Add(appid.AsUnsignedInteger());
-						}
+						appids.Add(appid.AsUnsignedInteger());
 					}
 				}
 			}
@@ -86,6 +83,8 @@ public partial class Steam
 
 		List<uint> allRetrievedAppIds = [];
 
+		Dictionary<uint, Game> gamesById = Games.ToDictionary(g => g.AppID);
+
 		foreach (var appResult in appInfo.Results)
 		{
 			foreach (var app in appResult.Apps)
@@ -95,21 +94,13 @@ public partial class Steam
 					LibraryDataCache.AppInfo[app.Value.ID] = app.Value;
 					allRetrievedAppIds.Add(app.Value.ID);
 
-					//update app if it exist
-					if (Games.Any(g => g.AppID == app.Value.ID))
+					if (!gamesById.TryGetValue(app.Value.ID, out Game? game))
 					{
-						Games.Find(g => g.AppID == app.Value.ID)?.ParseAppInfo(app.Value.KeyValues);
-						continue;
-					}
-					else
-					{						
-						Game game = new()
-						{ 
-							AppID = app.Value.ID, 
-						};
-						game.ParseAppInfo(app.Value.KeyValues);
+						game = new Game { AppID = app.Value.ID };
+						gamesById[game.AppID] = game;
 						Games.Add(game);
 					}
+					game.ParseAppInfo(app.Value.KeyValues);
 				}
 			}
 		}

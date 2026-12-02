@@ -1,4 +1,4 @@
-using DepotDownloader;
+﻿using DepotDownloader;
 using Newtonsoft.Json.Linq;
 using SteamKit2;
 
@@ -32,79 +32,33 @@ public class Game
 
 	public void ParseAppInfo(KeyValue appInfo)
 	{
-		//name
-		if (appInfo["common"] != null && appInfo["common"]["name"] != null)
-		{
-			Name = appInfo["common"]["name"].Value ?? $"App {AppID}";
-		}
-		else
-		{
-			Name = $"App {AppID}";
-		}
+		KeyValue common = appInfo["common"];
+		KeyValue extended = appInfo["extended"];
 
-		//developer
-		if (appInfo["extended"] != null && appInfo["extended"]["developer"] != null)
-		{
-			Developer = appInfo["extended"]["developer"].Value ?? "Unknown";
-			if (Developer == "null") Developer = "Unknown";
-			if (string.IsNullOrEmpty(Developer)) Developer = "Unknown";
-		}
-
-		//type
-		if (appInfo["common"] != null && appInfo["common"]["type"] != null)
-		{
-			Type = appInfo["common"]["type"].Value ?? "Unknown";
-			if (Type == "null") Type = "Unknown";
-			if (string.IsNullOrEmpty(Type)) Type = "Unknown";
-		}
-		else
-		{
-			Type = "Unknown";
-		}
-
-		//install folder name
-		if (appInfo["config"] != null && appInfo["config"]["installdir"] != null)
-		{
-			InstallFolderName = appInfo["config"]["installdir"].Value ?? AppID.ToString();
-			if (InstallFolderName == "null") InstallFolderName = AppID.ToString();
-		}
+		Name = Value(common["name"]) ?? $"App {AppID}";
+		Developer = Value(extended["developer"]) ?? "Unknown";
+		Type = Value(common["type"]) ?? "Unknown";
+		InstallFolderName = Value(appInfo["config"]["installdir"]) ?? AppID.ToString();
 
 		EstimatedSize = GetEstimatedSize(appInfo);
 
 		LaunchConfigs = GetLaunchConfigs(appInfo);
 
-		//homepage
-		if (appInfo["extended"] != null && appInfo["extended"]["homepage"] != null)
-		{
-			Homepage = appInfo["extended"]["homepage"].Value ?? string.Empty;
-			if (Homepage == "null") Homepage = string.Empty;
-		}
+		Homepage = Value(extended["homepage"]) ?? string.Empty;
 
-		//manual
-		if (appInfo["extended"] != null && appInfo["extended"]["gamemanualurl"] != null)
-		{
-			string url = appInfo["extended"]["gamemanualurl"].Value ?? string.Empty;
-			if (string.IsNullOrEmpty(url))
-			{
-				ManualUrl = new Tuple<string, string>(Localization.GetString("Steam_Game_NoManual"), null);
-			}
-			else
-			{
-				if (url == "null") url = string.Empty;
-				ManualUrl = new Tuple<string, string>(Localization.GetString("Steam_Game_DefaultManual").Replace("%game%", Name), url);
-			}
-		}
+		string? manualUrl = Value(extended["gamemanualurl"]);
+		ManualUrl = manualUrl == null
+			? new Tuple<string, string>(Localization.GetString("Steam_Game_NoManual"), null)
+			: new Tuple<string, string>(Localization.GetString("Steam_Game_DefaultManual").Replace("%game%", Name), manualUrl);
 
-		//icon url
-		if (appInfo["common"] != null && appInfo["common"]["icon"] != null)
+		string? iconHash = Value(common["icon"]);
+		if (iconHash != null)
 		{
-			string iconHash = appInfo["common"]["icon"].Value ?? string.Empty;
-			if (iconHash != "null" && !string.IsNullOrEmpty(iconHash))
-			{
-				IconUrl = $"https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/{AppID}/{iconHash}.jpg";
-			}
+			IconUrl = $"https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/{AppID}/{iconHash}.jpg";
 		}
 	}
+
+	static string? Value(KeyValue kv) => string.IsNullOrEmpty(kv.Value) || kv.Value == "null" ? null : kv.Value;
 
 	public string GetStatusString()
 	{
@@ -139,41 +93,34 @@ public class Game
 	{
 		ulong TotalDownloadSize = 0; // in bytes
 
-		if (appInfo["depots"] == null)
-		{
-			return 0;
-		}
-
+		// missing keys are KeyValue.Invalid: no children, and AsInteger() returns 0
 		foreach (KeyValue depot in appInfo["depots"].Children)
 		{
 			try
 			{				
 				//if sharedinstall is 1, then ignore it, shardinstall 2 still count but we should check if that depot is already installed
 				//eg. goldsrc games
-				if (depot["sharedinstall"] != null && depot["sharedinstall"].AsInteger() == 1)
+				if (depot["sharedinstall"].AsInteger() == 1)
 				{
 					continue;
 				}
 
 				//TODO: check what dlc user has
-				if (depot["dlcappid"] != null && depot["dlcappid"].AsInteger() != 0)
+				if (depot["dlcappid"].AsInteger() != 0)
 				{
 					continue;
 				}
 
-				if (depot["config"] != null)
+				string oslist = depot["config"]["oslist"].AsString() ?? "";
+				if (!string.IsNullOrEmpty(oslist) && !oslist.ToLower().Contains(Util.GetSteamOS())) // if there is no oslist, then we assume it is for all OSs
 				{
-					string oslist = depot["config"]["oslist"]?.AsString() ?? "";
-					if (!string.IsNullOrEmpty(oslist) && !oslist.ToLower().Contains(Util.GetSteamOS())) // if there is no oslist, then we assume it is for all OSs
-					{
-						continue;
-					}
+					continue;
+				}
 
-					string language = depot["config"]["language"]?.AsString() ?? "";
-					if (!string.IsNullOrEmpty(language) && language.ToLower() != "english") // if there is no language, then we assume it is for all languages
-					{
-						continue;
-					}
+				string language = depot["config"]["language"].AsString() ?? "";
+				if (!string.IsNullOrEmpty(language) && language.ToLower() != "english") // if there is no language, then we assume it is for all languages
+				{
+					continue;
 				}
 
 				//get the size of the depot
@@ -192,46 +139,43 @@ public class Game
 	//returns <executablePath, arguments, description>
 	public List<LaunchConfig> GetLaunchConfigs(KeyValue appInfo)
 	{
-		List<LaunchConfig> launchConfigs = new List<LaunchConfig>();
+		List<LaunchConfig> launchConfigs = [];
 
-		if (appInfo["config"] == null)
+		KeyValue launches = appInfo["config"]["launch"];
+		if (launches == KeyValue.Invalid)
 		{
-			Console.WriteLine($"GetLaunchConfigs: AppInfo config is null for {Name}");
 			return launchConfigs;
 		}
 
-		foreach (KeyValue launch in appInfo["config"]["launch"].Children)
+		foreach (KeyValue launch in launches.Children)
 		{
 			try
 			{
 				//if this launch config is the only one, then add it
-				if (appInfo["config"]?["launch"]?.Children.Count == 1)
+				if (launches.Children.Count == 1)
 				{
-					launchConfigs.Add(new LaunchConfig(launch["executable"].AsString() ?? "", launch["arguments"]?.AsString() ?? "", launch["workingdir"]?.AsString() ?? "", string.Empty));
+					launchConfigs.Add(new LaunchConfig(launch["executable"].AsString() ?? "", launch["arguments"].AsString() ?? "", launch["workingdir"].AsString() ?? "", string.Empty));
 					return launchConfigs;
 				}
 
 				//check if os matches
-				if (launch["config"] != null)
-				{
-					string oslist = launch["config"]["oslist"]?.AsString() ?? "";
-					string osarch = launch["config"]["osarch"]?.AsString() ?? "";
-					string betakey = launch["config"]["betakey"]?.AsString() ?? "";
-					
-					if (!string.IsNullOrEmpty(oslist) && !oslist.Contains(Util.GetSteamOS())) continue;
+				string oslist = launch["config"]["oslist"].AsString() ?? "";
+				string osarch = launch["config"]["osarch"].AsString() ?? "";
+				string betakey = launch["config"]["betakey"].AsString() ?? "";
 
-					//check if osarch matches
-					if (!string.IsNullOrEmpty(osarch) && osarch.ToLower() != Util.GetSteamArch()) continue;
+				if (!string.IsNullOrEmpty(oslist) && !oslist.Contains(Util.GetSteamOS())) continue;
 
-					//TODO: allow betas
-					//check if the betakey exists, if yes, ignore it
-					if (!string.IsNullOrEmpty(betakey)) continue;
-				}
+				//check if osarch matches
+				if (!string.IsNullOrEmpty(osarch) && osarch.ToLower() != Util.GetSteamArch()) continue;
+
+				//TODO: allow betas
+				//check if the betakey exists, if yes, ignore it
+				if (!string.IsNullOrEmpty(betakey)) continue;
 
 				//check if the executable exists
-				if (launch["executable"] == null || string.IsNullOrEmpty(launch["executable"].AsString())) continue;
+				if (string.IsNullOrEmpty(launch["executable"].AsString())) continue;
 
-				launchConfigs.Add(new LaunchConfig(launch["executable"].AsString() ?? "", launch["arguments"]?.AsString() ?? "", launch["workingdir"]?.AsString() ?? "", launch["description"]?.AsString() ?? Localization.GetString("Steam_LaunchOption_Game").Replace("%game%", Name)));
+				launchConfigs.Add(new LaunchConfig(launch["executable"].AsString() ?? "", launch["arguments"].AsString() ?? "", launch["workingdir"].AsString() ?? "", launch["description"].AsString() ?? Localization.GetString("Steam_LaunchOption_Game").Replace("%game%", Name)));
 			}
 			catch (Exception e)
 			{
