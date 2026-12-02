@@ -22,6 +22,18 @@ public partial class Steam
 
 	private async void LicenseListCallback(SteamApps.LicenseListCallback licenseList)
 	{
+		try
+		{
+			await LoadLibrary(licenseList);
+		}
+		catch (Exception e)
+		{
+			Console.WriteLine("Failed to load library: " + e);
+		}
+	}
+
+	async Task LoadLibrary(SteamApps.LicenseListCallback licenseList)
+	{
 		if (licenseList.Result != EResult.OK)
 		{
 			Console.WriteLine("Unable to get license list: {0} ", licenseList.Result);
@@ -35,19 +47,16 @@ public partial class Steam
 		List<SteamApps.PICSRequest> PackageRequests = new List<SteamApps.PICSRequest>();
 		foreach (var license in licenseList.LicenseList)
 		{
-			if (!LibraryDataCache.PackageTokens.ContainsKey(license.PackageID))
-			{
-				LibraryDataCache.PackageTokens.Add(license.PackageID, license.AccessToken);
-			}
+			LibraryDataCache.PackageTokens.TryAdd(license.PackageID, license.AccessToken);
 			PackageRequests.Add(new SteamApps.PICSRequest(license.PackageID, license.AccessToken));
 		}
 
 		var packageInfo = await steamApps.PICSGetProductInfo([], PackageRequests);
 
-		if (!packageInfo.Complete) 
+		if (!packageInfo.Complete)
 		{
-			throw new Exception("Package info response incomplete: ");
-			//TODO: handle incomplete response
+			//keep going with the packages that did arrive
+			Console.WriteLine("Package info response incomplete; library may be missing some games");
 		}
 
 		List<uint> appids = new List<uint>();

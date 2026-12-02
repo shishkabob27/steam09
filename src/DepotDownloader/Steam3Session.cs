@@ -21,12 +21,12 @@ namespace DepotDownloader
 
 		public ReadOnlyCollection<SteamApps.LicenseListCallback.License> Licenses => Steam.Instance.LibraryDataCache.AppLicenses;
 
-		public Dictionary<uint, ulong> AppTokens => Steam.Instance.LibraryDataCache.AppTokens;
-		public Dictionary<uint, ulong> PackageTokens => Steam.Instance.LibraryDataCache.PackageTokens;
+		public ConcurrentDictionary<uint, ulong> AppTokens => Steam.Instance.LibraryDataCache.AppTokens;
+		public ConcurrentDictionary<uint, ulong> PackageTokens => Steam.Instance.LibraryDataCache.PackageTokens;
 		public Dictionary<uint, byte[]> DepotKeys { get; } = [];
 		public ConcurrentDictionary<(uint, string), TaskCompletionSource<SteamContent.CDNAuthToken>> CDNAuthTokens { get; } = [];
-		public Dictionary<uint, SteamApps.PICSProductInfoCallback.PICSProductInfo> AppInfo => Steam.Instance.LibraryDataCache.AppInfo;
-		public Dictionary<uint, SteamApps.PICSProductInfoCallback.PICSProductInfo> PackageInfo => Steam.Instance.LibraryDataCache.PackageInfo;
+		public ConcurrentDictionary<uint, SteamApps.PICSProductInfoCallback.PICSProductInfo> AppInfo => Steam.Instance.LibraryDataCache.AppInfo;
+		public ConcurrentDictionary<uint, SteamApps.PICSProductInfoCallback.PICSProductInfo> PackageInfo => Steam.Instance.LibraryDataCache.PackageInfo;
 		public Dictionary<string, byte[]> AppBetaPasswords { get; } = [];
 
 		public SteamClient steamClient => Steam.Instance.steamClient;
@@ -286,16 +286,25 @@ namespace DepotDownloader
 
 			DebugLog.WriteLine(nameof(Steam3Session), $"Requesting CDN auth token for {server.Host}");
 
-			var cdnAuth = await steamContent.GetCDNAuthToken(appid, depotid, server.Host);
-
-			Console.WriteLine($"Got CDN auth token for {server.Host} result: {cdnAuth.Result} (expires {cdnAuth.Expiration})");
-
-			if (cdnAuth.Result != EResult.OK)
+			//every path must complete the promise: downloads await it and would otherwise wait forever
+			try
 			{
-				return;
-			}
+				var cdnAuth = await steamContent.GetCDNAuthToken(appid, depotid, server.Host);
 
-			completion.TrySetResult(cdnAuth);
+				Console.WriteLine($"Got CDN auth token for {server.Host} result: {cdnAuth.Result} (expires {cdnAuth.Expiration})");
+
+				if (cdnAuth.Result != EResult.OK)
+				{
+					completion.TrySetException(new Exception($"CDN auth token for {server.Host} refused: {cdnAuth.Result}"));
+					return;
+				}
+
+				completion.TrySetResult(cdnAuth);
+			}
+			catch (Exception e)
+			{
+				completion.TrySetException(e);
+			}
 		}
 
 		public async Task CheckAppBetaPassword(uint appid, string password)

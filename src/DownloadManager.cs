@@ -41,13 +41,6 @@ public class DownloadManager
 		game.Status = GameStatus.Queued;
 		NotifyGameUpdate(game);
 
-		if (_downloadCts != null)
-		{
-			Console.WriteLine("Stopping current download to process queue");
-			_downloadCts.Cancel();
-			return;
-		}
-
 		await ProcessDownloadQueue();
 	}
 
@@ -105,34 +98,11 @@ public class DownloadManager
 					game.DownloadStatus = DownloadStatus.None;
 					game.HasPartialDownload = false;
 				}
-				catch (OperationCanceledException)
+				catch (OperationCanceledException) when (_pauseRequestedAppId == appID)
 				{
-					if (_pauseRequestedAppId == appID)
-					{
-						_pauseRequestedAppId = null;
-						SetGamePaused(game, appID);
-						Console.WriteLine("Download paused for game: " + appID);
-					}
-					else
-					{
-						if (game.InstallProgress > 0)
-						{
-							ulong bytesDownloaded = (ulong)(game.EstimatedSize * game.InstallProgress / 100f);
-							AppManifest.UpdateDownloadProgress(appID, bytesDownloaded, game.EstimatedSize);
-							game.HasPartialDownload = true;
-						}
-						else
-						{
-							AppManifest.Delete(appID);
-							game.HasPartialDownload = false;
-						}
-
-						game.Status = GameStatus.Queued;
-						_downloadQueue.Enqueue(appID);
-						Console.WriteLine("Download cancelled for game: " + appID);
-					}
-
-					game.DownloadStatus = DownloadStatus.None;
+					_pauseRequestedAppId = null;
+					SetGamePaused(game, appID);
+					Console.WriteLine("Download paused for game: " + appID);
 				}
 				catch (Exception e)
 				{
