@@ -18,7 +18,7 @@ public static class Utils
 		if (timeSpan.TotalSeconds < 60) return $"{timeSpan.Seconds} second{(timeSpan.Seconds == 1 ? "" : "s")} ago";
 		if (timeSpan.TotalMinutes < 60) return $"{timeSpan.Minutes} minute{(timeSpan.Minutes == 1 ? "" : "s")} ago";
 		if (timeSpan.TotalHours < 24) return $"{timeSpan.Hours} hour{(timeSpan.Hours == 1 ? "" : "s")} ago";
-		if (timeSpan.TotalDays < 30) return $"{timeSpan.Days} day{(timeSpan.Days == 1 ? "" : "s")} ago";
+		if (timeSpan.TotalDays < 356) return $"{timeSpan.Days} day{(timeSpan.Days == 1 ? "" : "s")} ago";
 		return $"more than 1 year ago";
 	}
 
