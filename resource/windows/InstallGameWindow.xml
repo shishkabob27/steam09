@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <InstallGameWindow title="Install Game" width="450" height="460" resizable="false">
 	<SolidBackground backgroundColor="101, 106, 98" pinnedLeft="10" pinnedTop="10" pinnedRight="10" pinnedBottom="45"/>
-	<Button id="BackButton" pinnedRight="174" pinnedBottom="10" width="72" height="24"/>
-	<Button id="NextButton" pinnedRight="92" pinnedBottom="10" width="72" height="24"/>
-	<Button id="CancelButton" pinnedRight="10" pinnedBottom="10" width="72" height="24"/>
+	<UIControl id="InfoScreen" pinnedLeft="0" pinnedTop="0" pinnedRight="0" pinnedBottom="45">
+		<Label id="InstallInfoLabel" x="29" y="35" width="390" height="14" textColor="255 255 255"/>
+		<Label x="29" y="99" width="190" height="14" text="#Steam_ScanCDKey_SpaceRequired" textColor="255 255 255"/>
+		<Label x="29" y="124" width="190" height="14" text="#Steam_ScanCDKey_SpaceAvailable" textColor="255 255 255"/>
+		<Label id="SpaceRequiredLabel" x="233" y="99" width="180" height="14" textColor="255 255 255"/>
+		<Label id="SpaceAvailableLabel" x="233" y="124" width="180" height="14" textColor="255 255 255"/>
+	</UIControl>
+	<UIControl id="ShortcutsScreen" pinnedLeft="0" pinnedTop="0" pinnedRight="0" pinnedBottom="45">
+		<Label x="29" y="35" width="390" height="14" text="TODO: Shortcuts screen" textColor="255 255 255"/>
+	</UIControl>
+	<Button id="BackButton" pinnedRight="174" pinnedBottom="10" width="72" height="24" text="#WizardPanel_Back" onClick="OnBack"/>
+	<Button id="NextButton" pinnedRight="92" pinnedBottom="10" width="72" height="24" onClick="OnNext"/>
+	<Button id="CancelButton" pinnedRight="10" pinnedBottom="10" width="72" height="24" text="#vgui_Cancel" onClick="OnCancel"/>
 </InstallGameWindow>

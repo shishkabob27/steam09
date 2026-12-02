@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LaunchOptionsWindow title="Steam Guard" width="400" height="160" resizable="false">
-	<Button id="launchbutton" pinnedRight="118" pinnedBottom="10" width="98" height="24" text="Launch" />
-	<Button id="cancelbutton" pinnedRight="10" pinnedBottom="10" width="98" height="24" text="Cancel" />
+<LaunchOptionsWindow title="Launch Options" width="400" height="160" resizable="false">
+	<UIControl id="LaunchConfigList" pinnedLeft="20" pinnedTop="32" pinnedRight="20" pinnedBottom="44"/>
+	<Button id="LaunchButton" pinnedRight="118" pinnedBottom="10" width="98" height="24" text="#Steam_Launch" onClick="Launch"/>
+	<Button id="CancelButton" pinnedRight="10" pinnedBottom="10" width="98" height="24" text="#vgui_Cancel" onClick="OnCancel"/>
 </LaunchOptionsWindow>

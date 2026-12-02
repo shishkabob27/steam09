@@ -5,29 +5,17 @@ public class LaunchOptionsWindow : SteamWindow
 {
 	Game game = null!;
 	List<LaunchConfig> launchConfigs = [];
-	int selectedLaunchConfig = -1;
+	int selectedLaunchConfig = 0;
 
-	Button launchButton = null!;
-	Button cancelButton = null!;
-
-	List<RadioButton> radioButtons = new List<RadioButton>();
+	UIControl launchConfigList = null!;
 
 	public LaunchOptionsWindow(Steam steam, string uuid) : base(steam, uuid) {}
 
 	public override void PostInitialize()
 	{
-		launchButton = panel.GetControlByID<Button>("launchbutton")!;
-		cancelButton = panel.GetControlByID<Button>("cancelbutton")!;
+		base.PostInitialize();
 
-		launchButton.Text = Localization.GetString("Steam_Launch");
-		cancelButton.Text = Localization.GetString("vgui_Cancel");
-
-		launchButton.OnClick += Launch;
-		cancelButton.OnClick += () =>
-		{
-			game.LaunchAppTaskStatus = LaunchAppTaskStatus.None;
-			windowEnvironment.RemoveWindow(this);
-		};
+		launchConfigList = panel.GetControlByID<UIControl>("LaunchConfigList")!;
 	}
 
 	public void SetGame(Game game)
@@ -41,53 +29,33 @@ public class LaunchOptionsWindow : SteamWindow
 	{
 		this.launchConfigs = launchConfigs;
 
-		foreach (LaunchConfig launchConfig in launchConfigs)
+		// One radio button per launch config, so these are the only controls built in code
+		for (int i = 0; i < launchConfigs.Count; i++)
 		{
-			RadioButton radioButton = new RadioButton();
-			radioButton.X = 20;
-			radioButton.Y = 32 + radioButtons.Count * 30;
-			radioButton.Width = 300;
-			radioButton.Height = 24;
-			radioButton.Text = launchConfig.Description;
-			radioButtons.Add(radioButton);
-			panel.RootControl.AddChild(radioButton);
-			radioButton.OnSelected += (selected) =>
+			int index = i;
+			RadioButton radioButton = new RadioButton
 			{
-				selectedLaunchConfig = radioButtons.IndexOf(radioButton);
+				Y = i * 30,
+				Width = 300,
+				Height = 24,
+				Text = launchConfigs[i].Description,
+				selected = i == 0,
 			};
+			radioButton.OnSelected += _ => selectedLaunchConfig = index;
+			launchConfigList.AddChild(radioButton);
 		}
 
 		int windowHeight = 160 + Math.Max(0, launchConfigs.Count - 2) * 30;
 		backendWindow.SetWindowSize(400, windowHeight);
 	}
 
-	public override void Update(float deltaTime)
+	void OnCancel()
 	{
-		base.Update(deltaTime);
-
-		if (radioButtons.Count == 0)
-			return;
-
-		if (selectedLaunchConfig == -1)
-		{
-			radioButtons[0].selected = true;
-			selectedLaunchConfig = 0;
-		}
+		game.LaunchAppTaskStatus = LaunchAppTaskStatus.None;
+		windowEnvironment.RemoveWindow(this);
 	}
 
-	public override void Draw()
-	{
-		base.Draw();
-
-		int y = 40;
-		foreach (RadioButton radioButton in radioButtons)
-		{
-			radioButton.Draw();
-			y += 30;
-		}
-	}
-
-	public void Launch()
+	void Launch()
 	{
 		client.BeginLaunchGame(game, launchConfigs[selectedLaunchConfig]);
 		windowEnvironment.RemoveWindow(this);

@@ -1,4 +1,3 @@
-using System.Drawing;
 using KGUI;
 using KGUI.Controls;
 
@@ -7,10 +6,19 @@ public class PreparingToLaunchWindow : SteamWindow
 	Game? game;
 	LaunchConfig launchConfig = null!;
 
+	Label statusLabel = null!;
+
 	float time = 0;
 	bool done = false;
 
 	public PreparingToLaunchWindow(Steam steam, string uuid) : base(steam, uuid) {}
+
+	public override void PostInitialize()
+	{
+		base.PostInitialize();
+
+		statusLabel = panel.GetControlByID<Label>("StatusLabel")!;
+	}
 
 	public void SetGame(Game game, LaunchConfig launchConfig)
 	{
@@ -28,9 +36,12 @@ public class PreparingToLaunchWindow : SteamWindow
 
 		if (game == null) return;
 
+		int stage = (int)Math.Min((time * 3) + 1, 3);
+		statusLabel.Text = Localization.GetString($"SteamUI_JoinDialog_PreparingToPlay{stage}").Replace("%s1", game.Name);
+
 		if (game.LaunchAppTaskStatus != LaunchAppTaskStatus.DelayLaunch)
 			return;
-			
+
 		time += deltaTime;
 
 		if (time > 1 && !done)
@@ -39,15 +50,5 @@ public class PreparingToLaunchWindow : SteamWindow
 			windowEnvironment.RemoveWindow(this);
 			done = true;
 		}
-	}
-
-	public override void Draw()
-	{
-		base.Draw();
-		
-		if (game == null) return;
-
-		int stage = (int)Math.Min((time * 3) + 1, 3);
-		panel.DrawText(Fonts.Default, Localization.GetString($"SteamUI_JoinDialog_PreparingToPlay{stage}").Replace("%s1", game.Name), 28, 48, Color.FromArgb(230, 236, 224));
 	}
 }

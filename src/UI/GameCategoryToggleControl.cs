@@ -32,7 +32,7 @@ public class GameCategoryToggleControl : TreeViewItem
 			else DrawTextureSheet(CATEGORY_ICON_TEXTURE, 12, 15, 0, 1, 14, 9);
 		}
 
-		DrawText(Fonts.Small, Text, 28, GetInitialHeight() - 15, Color.FromArgb(196, 181, 80));
+		DrawText(Fonts.SmallBold, Text, 28, GetInitialHeight() - 15, Color.FromArgb(196, 181, 80));
 
 		DrawBox(29, GetInitialHeight() - 2, Width - 58, 1, Color.FromArgb(121, 126, 121));
 	}

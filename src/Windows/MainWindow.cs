@@ -294,9 +294,9 @@ public class MainWindow : SteamWindow
 
 	public void GameListDraw()
 	{
-		panel.DrawText(Fonts.Small, Localization.GetString("Steam_GamesColumn"), GetInternalX() + 53, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
-		panel.DrawText(Fonts.Small, Localization.GetString("Steam_StatusColumn"), GetInternalX() + (GetInternalWidth() / 2) - 24, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
-		panel.DrawText(Fonts.Small, Localization.GetString("Steam_DeveloperColumn"), GetInternalX() + GetInternalWidth() - 250, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
+		panel.DrawText(Fonts.SmallBold, Localization.GetString("Steam_GamesColumn"), GetInternalX() + 53, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
+		panel.DrawText(Fonts.SmallBold, Localization.GetString("Steam_StatusColumn"), GetInternalX() + (GetInternalWidth() / 2) - 24, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
+		panel.DrawText(Fonts.SmallBold, Localization.GetString("Steam_DeveloperColumn"), GetInternalX() + GetInternalWidth() - 250, GetInternalY() + 52, Color.FromArgb(216, 222, 211));
 	}
 
 	GameCategoryToggleControl CreateGameCategory(string categoryName, int index, ListView list)
